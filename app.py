@@ -3,7 +3,6 @@ from flask import Flask, render_template, request, Response, stream_with_context
 from groq import Groq
 
 app = Flask(__name__)
-
 client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
 @app.route("/")
@@ -19,6 +18,7 @@ def chat():
     sys_msg = (
         "Bạn là Omni AI Lite, trợ lý AI thông minh, gọn nhẹ và chuyên nghiệp. "
         "Hãy trả lời rõ ràng, logic, chính xác và điều chỉnh văn phong linh hoạt theo từng đối tượng và câu hỏi của người dùng. "
+        "Nếu không chắc chắn tuyệt đối về tên tác giả, năm xuất bản hoặc số trang tài liệu nghiên cứu cụ thể, tuyệt đối không tự bịa ra tên viết tắt mà chỉ tập trung giải thích nội dung kiến thức chính xác. "
         "Quy tắc định dạng ngầm (không nhắc lại): viết công thức toán học bằng LaTeX ($x^2$ hoặc $$x^2$$) và không chèn link ảnh."
     )
     
