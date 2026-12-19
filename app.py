@@ -13,7 +13,7 @@ def home():
 def chat():
     data = request.json
     msg = data.get("msg", "")
-    hist = data.get("history", [])[-6:]
+    hist = data.get("history", [])[-20:]
     
     sys_msg = (
         "Bạn là Omni AI, trợ lý AI thông minh, gọn nhẹ và chuyên nghiệp. "
