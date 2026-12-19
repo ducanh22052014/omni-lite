@@ -45,12 +45,12 @@
     .st{width:14px;height:14px;animation:cl 3s infinite}
     @keyframes sp{to{transform:rotate(360deg)}}
     @keyframes cl{0%,100%{fill:#3b82f6}50%{fill:#ec4899}}
-    .in-w{padding:12px 16px 18px;background:transparent}
-    .in{max-width:820px;margin:0 auto;background:rgba(15,23,42,.6);backdrop-filter:blur(14px);border:1px solid rgba(244,114,182,.4);border-radius:26px;padding:6px 8px 6px 18px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 28px rgba(0,0,0,.35)}
-    .in:focus-within{border-color:#60a5fa;box-shadow:0 0 22px rgba(236,72,153,.35)}
+    .in{max-width:820px;margin:0 auto;background:rgba(30,41,59,.72);backdrop-filter:blur(18px);border:1.5px solid rgba(244,114,182,.65);border-radius:26px;padding:6px 8px 6px 20px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 18px rgba(236,72,153,.25);transition:.25s}
+    .in:focus-within{background:rgba(30,41,59,.88);border-color:#60a5fa;box-shadow:0 8px 32px rgba(0,0,0,.45),0 0 24px rgba(96,165,250,.45);transform:translateY(-1px)}
     input{flex:1;background:transparent;border:none;color:#fff;font-size:15px;outline:none;padding:8px 0}
     input::placeholder{color:#cbd5e1}
-    .sb{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#ec4899);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .sb{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#ec4899);color:#fff;border:1px solid rgba(255,255,255,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(236,72,153,.5);transition:.2s}
+    .sb:hover:not(:disabled){transform:scale(1.06);box-shadow:0 0 20px rgba(96,165,250,.7)}
     .sb:disabled{opacity:.45;cursor:not-allowed}
   </style>
 </head>
@@ -61,7 +61,7 @@
   </div>
   <div id="omni-box"><div class="cw" id="cw"></div></div>
   <div class="in-w"><div class="in">
-    <input id="omni-p" placeholder="Hỏi Omni AI bất cứ điều gì..." autocomplete="off">
+    <input id="omni-p" placeholder="Hỏi bất cứ điều gì..." autocomplete="off">
     <button id="omni-sb" class="sb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
   </div></div>
   <script>
