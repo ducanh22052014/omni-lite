@@ -13,13 +13,11 @@ def home():
 def chat():
     data = request.json
     msg = data.get("msg", "")
-    hist = data.get("history", [])[-20:]
+    hist = data.get("history", [])[-6:]
     
     sys_msg = (
-        "Bạn là Omni AI, trợ lý AI thông minh, gọn nhẹ và chuyên nghiệp. "
-        "Hãy trả lời rõ ràng, logic, chính xác và điều chỉnh văn phong linh hoạt theo từng đối tượng và câu hỏi của người dùng. "
-        "Nếu không chắc chắn tuyệt đối về tên tác giả, năm xuất bản hoặc số trang tài liệu nghiên cứu cụ thể, tuyệt đối không tự bịa ra tên viết tắt mà chỉ tập trung giải thích nội dung kiến thức chính xác. "
-        "Nếu không nắm chắc thông tin về tác phẩm văn học hay sự kiện Việt Nam cụ thể, hãy nói rõ là chưa có dữ liệu chính xác chứ không tự suy đoán cốt truyện hay tác giả khác."
+        "Bạn là Omni AI Lite, trợ lý AI thông minh, gọn nhẹ và chuyên nghiệp. "
+        "Hãy sử dụng công cụ tìm kiếm web khi cần kiểm chứng thông tin thực tế, tác phẩm văn học, sự kiện hoặc kiến thức mới để trả lời chính xác tuyệt đối. "
         "Quy tắc định dạng ngầm (không nhắc lại): viết công thức toán học bằng LaTeX ($x^2$ hoặc $$x^2$$) và không chèn link ảnh."
     )
     
@@ -31,6 +29,8 @@ def chat():
             comp = client.chat.completions.create(
                 model="openai/gpt-oss-120b",
                 messages=messages,
+                tools=[{"type": "browser_search"}],
+                reasoning_effort="low",
                 temperature=0.3,
                 max_tokens=4096,
                 stream=True
