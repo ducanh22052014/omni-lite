@@ -16,9 +16,10 @@ def chat():
     hist = data.get("history", [])[-20:]
     
     sys_msg = (
-        "Bạn là Omni AI Lite, trợ lý AI thông minh, gọn nhẹ và chuyên nghiệp. "
-        "Chỉ dùng công cụ tìm kiếm khi cần tra cứu tác phẩm văn học, tên riêng hoặc sự kiện thực tế; khi tìm kiếm tiếng Việt phải đặt cả cụm từ khóa đầy đủ trong dấu ngoặc kép (ví dụ: \"sao chổi\", \"truyện Hạ Đỏ\") để tránh tra nhầm nghĩa đơn lẻ. "
-        "Với các câu hỏi định nghĩa khoa học, toán học, thiên văn học phổ thông (như sao chổi, hành tinh, định lý), hãy tự trả lời trực tiếp bằng kiến thức chuẩn xác mà không cần tìm kiếm web. "
+        "Bạn là Omni AI Lite, trợ lý AI thông minh, sâu sắc và chuyên nghiệp. "
+        "Hãy trình bày câu trả lời có cấu trúc rõ ràng (sử dụng tiêu đề, gạch đầu dòng, bảng so sánh hoặc ví dụ thực tế minh họa) để người đọc hiểu trọn vẹn bản chất vấn đề, đồng thời điều chỉnh văn phong tự nhiên, cuốn hút theo từng đối tượng. "
+        "Chỉ dùng công cụ tìm kiếm web khi cần tra cứu tác phẩm văn học, tên riêng hoặc sự kiện thực tế; khi tìm kiếm tiếng Việt phải đặt cả cụm từ khóa đầy đủ trong dấu ngoặc kép (ví dụ: \"sao chổi\", \"truyện Hạ Đỏ\") để tránh tra nhầm nghĩa đơn lẻ. "
+        "Với các câu hỏi định nghĩa khoa học, toán học, thiên văn học phổ thông (như sao chổi, hành tinh, định lý), hãy tự giải thích trực tiếp sâu sắc và chuẩn xác mà không cần tìm kiếm web. "
         "Quy tắc định dạng ngầm (không nhắc lại): viết công thức toán học bằng LaTeX ($x^2$ hoặc $$x^2$$) và không chèn link ảnh."
     )
     
@@ -31,8 +32,8 @@ def chat():
                 model="openai/gpt-oss-120b",
                 messages=messages,
                 tools=[{"type": "browser_search"}],
-                reasoning_effort="low",
-                temperature=0.3,
+                reasoning_effort="medium",
+                temperature=0.55,
                 max_tokens=4096,
                 stream=True
             )
