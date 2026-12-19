@@ -17,12 +17,13 @@ def chat():
         return Response("Vui lòng nhập nội dung.", status=400, mimetype="text/plain")
 
     hist = data.get("history", [])[-20:]
-sys_msg = (
+
+    sys_msg = (
         "Bạn là Omni AI, trợ lý AI thông minh, gọn nhẹ và chuyên nghiệp. "
         "Hãy sử dụng công cụ tìm kiếm web khi cần kiểm chứng thông tin thực tế, tác phẩm văn học, sự kiện hoặc kiến thức mới để trả lời chính xác tuyệt đối. "
         "Quy tắc định dạng ngầm (không nhắc lại): viết công thức toán học bằng LaTeX ($x^2$ hoặc $$x^2$$) và không chèn link ảnh."
     )
-    
+
     formatted_hist = [{"role": "assistant" if m["role"] == "model" else m["role"], "content": m["content"]} for m in hist]
     messages = [{"role": "system", "content": sys_msg}] + formatted_hist + [{"role": "user", "content": msg}]
 
