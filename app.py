@@ -18,9 +18,10 @@ def chat():
 
     hist = data.get("history", [])[-20:]
 
-    sys_msg = (
-        "Bạn là Omni AI, trợ lý AI thông minh, gọn nhẹ và chuyên nghiệp. "
-        "Hãy sử dụng công cụ tìm kiếm web khi cần kiểm chứng thông tin thực tế, tác phẩm văn học, sự kiện hoặc kiến thức mới để trả lời chính xác tuyệt đối. "
+        sys_msg = (
+        "Bạn là Omni AI Lite, trợ lý AI thông minh, gọn nhẹ và chuyên nghiệp. "
+        "Chỉ dùng công cụ tìm kiếm khi cần tra cứu tác phẩm văn học, tên riêng hoặc sự kiện thực tế; khi tìm kiếm tiếng Việt phải đặt cả cụm từ khóa đầy đủ trong dấu ngoặc kép (ví dụ: \"sao chổi\", \"truyện Hạ Đỏ\") để tránh tra nhầm nghĩa đơn lẻ. "
+        "Với các câu hỏi định nghĩa khoa học, toán học, thiên văn học phổ thông (như sao chổi, hành tinh, định lý), hãy tự trả lời trực tiếp bằng kiến thức chuẩn xác mà không cần tìm kiếm web. "
         "Quy tắc định dạng ngầm (không nhắc lại): viết công thức toán học bằng LaTeX ($x^2$ hoặc $$x^2$$) và không chèn link ảnh."
     )
 
