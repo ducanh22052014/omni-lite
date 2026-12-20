@@ -10,7 +10,7 @@
     document.write('<scr'+'ipt src="'+cdn+'marked/marked.min.js"></scr'+'ipt>');
     document.write('<scr'+'ipt src="'+cdn+'mathjax@3/es5/tex-mml-chtml.js"></scr'+'ipt>');
   </script>
-   <style>
+  <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
     body{position:relative;background:linear-gradient(135deg,#09122c 0%,#1e3a8a 42%,#701a75 78%,#500724 100%);color:#f8fafc;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
     body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
@@ -64,3 +64,70 @@
     .sb:hover:not(:disabled){transform:scale(1.06);box-shadow:0 0 20px rgba(96,165,250,.7)}
     .sb:disabled{opacity:.45;cursor:not-allowed}
   </style>
+</head>
+<body>
+  <div class="hd">
+    <h2>✦ Omni AI <small>Lite</small></h2>
+    <button class="btn-n" id="omni-nc">+ Cuộc trò chuyện mới</button>
+  </div>
+  <div id="omni-box"><div class="cw" id="cw"></div></div>
+  <div class="in-w"><div class="in">
+    <input id="omni-p" placeholder="Hỏi bất cứ điều gì..." autocomplete="off">
+    <button id="omni-sb" class="sb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  </div></div>
+  <script>
+    const K='omni_lite_chat';
+    let h=JSON.parse(localStorage.getItem(K)||'[]'),tw;
+    const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb');
+    const qs=['Xin chào, tôi có thể giúp gì cho bạn?','Chúng ta nên bắt đầu từ đâu nhỉ?','Hôm nay bạn đang tò mò về điều gì?','Bạn đang muốn khám phá ý tưởng gì nào?'];
+    const st='<div class="st-box"><svg class="w-ring" viewBox="0 0 68 68"><defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="34" cy="34" r="30" fill="none" stroke="url(#rg)" stroke-width="2" stroke-linecap="round" stroke-dasharray="110 78"/></svg><svg class="w-st" viewBox="0 0 24 24"><defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path fill="url(#sg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div>';
+    const ld=t=>'<div class="ld"><div class="orb"><svg class="cm" viewBox="0 0 36 36"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="18" cy="18" r="14" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-dasharray="44 44"/></svg><svg class="st" viewBox="0 0 24 24"><path fill="url(#lg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div><span>'+t+'</span></div>';
+    function fmt(s){
+      let c=s.replace(/<end_of_turn>/g,'').replace(/!\[.*?\]\(.*?\)/g,'').replace(/【.*?】/g,''),mb=[];
+      c=c.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\$\n]+?\$)/g,m=>{mb.push(m);return 'MATHBLOCK'+(mb.length-1)+'ENDMATH';});
+      return (window.marked?marked.parse(c):c.replace(/\n/g,'<br>')).replace(/MATHBLOCK(\d+)ENDMATH/g,(_,i)=>mb[i]);
+    }
+    function omniNc(clear=true){
+      if(clear){h=[];localStorage.removeItem(K);}
+      clearInterval(tw);
+      if(h.length){
+        cw.innerHTML='';
+        h.forEach(m=>{const d=document.createElement('div');d.className='m '+(m.role==='user'?'u':'b');m.role==='user'?d.textContent=m.content:d.innerHTML=fmt(m.content);cw.appendChild(d);});
+        if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([cw]).catch(()=>{});
+        bx.scrollTop=bx.scrollHeight;return;
+      }
+      const q=qs[Math.floor(Math.random()*qs.length)];
+      cw.innerHTML='<div id="omni-w" class="w">'+st+'<h1 id="omni-q" style="min-height:1.3em"></h1><div class="chips"><button class="chip" data-t="Ôn lại 7 hằng đẳng thức đáng nhớ">Gợi nhắc kiến thức</button><button class="chip" data-t="Gợi ý 5 ý tưởng quà tặng sinh nhật độc đáo">Lên ý tưởng</button><button class="chip" data-t="Tại sao bầu trời lại có màu xanh nhỉ?">Khám phá khoa học</button></div></div>';
+      cw.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ip.value=b.getAttribute('data-t');omniGo();});
+      const el=document.getElementById('omni-q');let i=0;
+      tw=setInterval(()=>{if(!el||i>=q.length)return clearInterval(tw);el.textContent+=q[i++];},32);
+    }
+    async function omniGo(){
+      const t=ip.value.trim();if(!t||sb.disabled)return;
+      const w=document.getElementById('omni-w');if(w)w.remove();
+      ip.value='';sb.disabled=true;
+      const u=document.createElement('div');u.className='m u';u.textContent=t;cw.appendChild(u);
+      const b=document.createElement('div');b.className='m b';b.innerHTML=ld('Đang suy nghĩ...');cw.appendChild(b);
+      bx.scrollTop=bx.scrollHeight;
+      try{
+        const res=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:t,history:h})});
+        const rd=res.body.getReader(),dc=new TextDecoder();let fl='',f1=true;
+        while(true){
+          const{done,value}=await rd.read();if(done)break;
+          if(f1){b.textContent='';f1=false;}
+          fl+=dc.decode(value,{stream:true});b.innerHTML=fmt(fl);bx.scrollTop=bx.scrollHeight;
+        }
+        b.innerHTML=fmt(fl);
+        if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([b]).catch(()=>{});
+        h.push({role:'user',content:t},{role:'assistant',content:fl});
+        localStorage.setItem(K,JSON.stringify(h));
+      }catch(e){b.textContent='Lỗi kết nối: '+e;}
+      finally{sb.disabled=false;ip.focus();}
+    }
+    document.getElementById('omni-nc').onclick=()=>omniNc(true);
+    sb.onclick=omniGo;
+    ip.onkeydown=e=>{if(e.key==='Enter')omniGo();};
+    window.onload=()=>omniNc(false);
+  </script>
+</body>
+</html>
