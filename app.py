@@ -13,6 +13,7 @@ def home():
 def chat():
     data = request.json
     msg = data.get("msg", "")
+    img = data.get("img", "") # Nhận chuỗi ảnh base64 nếu có
     hist = data.get("history", [])[-20:]
     
     sys_msg = (
@@ -24,19 +25,35 @@ def chat():
     )
     
     formatted_hist = [{"role": "assistant" if m["role"] == "model" else m["role"], "content": m["content"]} for m in hist]
-    messages = [{"role": "system", "content": sys_msg}] + formatted_hist + [{"role": "user", "content": msg}]
 
     def generate():
         try:
-            comp = client.chat.completions.create(
-                model="openai/gpt-oss-120b",
-                messages=messages,
-                tools=[{"type": "browser_search"}],
-                reasoning_effort="medium",
-                temperature=0.65,
-                max_tokens=4096,
-                stream=True
-            )
+            if img:
+                # Nhánh 1: Có ảnh -> Dùng mô hình Llama 4 Vision nhìn ảnh trực tiếp
+                user_content = [
+                    {"type": "text", "text": msg or "Hãy mô tả chi tiết và phân tích bức ảnh này."},
+                    {"type": "image_url", "image_url": {"url": img}}
+                ]
+                messages = [{"role": "system", "content": sys_msg}] + formatted_hist + [{"role": "user", "content": user_content}]
+                comp = client.chat.completions.create(
+                    model="meta-llama/llama-4-scout-17b-16e-instruct",
+                    messages=messages,
+                    temperature=0.65,
+                    max_tokens=4096,
+                    stream=True
+                )
+            else:
+                # Nhánh 2: Chỉ có chữ / PDF -> Dùng mô hình 120B suy luận + tìm kiếm web
+                messages = [{"role": "system", "content": sys_msg}] + formatted_hist + [{"role": "user", "content": msg}]
+                comp = client.chat.completions.create(
+                    model="openai/gpt-oss-120b",
+                    messages=messages,
+                    tools=[{"type": "browser_search"}],
+                    reasoning_effort="medium",
+                    temperature=0.65,
+                    max_tokens=4096,
+                    stream=True
+                )
             for chunk in comp:
                 content = chunk.choices[0].delta.content
                 if content:
