@@ -101,13 +101,13 @@
     const ld=t=>'<div class="ld"><div class="orb"><svg class="cm" viewBox="0 0 36 36"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="18" cy="18" r="14" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-dasharray="44 44"/></svg><svg class="st" viewBox="0 0 24 24"><path fill="url(#lg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div><span>'+t+'</span></div>';
 
     document.getElementById('omni-ab').onclick=()=>fi.click();
-    fi.onchange=async()=>{
+       fi.onchange=async()=>{
       const f=fi.files[0];if(!f)return;
       fn.textContent='⏳ Đang đọc '+f.name+'...';ft.style.display='block';
       try{
         let txt='',nm=f.name.toLowerCase();
         if(nm.endsWith('.pdf')){
-          pdfjsLib.GlobalWorkerOptions.workerSrc='https://jsdelivr.net';
+          pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdfjs-dist@3.11.174/build/pdf.worker.min.js';
           const pdf=await pdfjsLib.getDocument(await f.arrayBuffer()).promise;
           for(let i=1;i<=pdf.numPages;i++){
             const p=await pdf.getPage(i),c=await p.getTextContent();
@@ -119,6 +119,17 @@
               await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
               pt=(await Tesseract.recognize(cv,'vie+eng')).data.text;
             }
+            txt+=pt+'\n';
+          }
+        }else if(/\.(png|jpe?g)$/.test(nm)){
+          fn.textContent='🔍 Đang quét chữ trong ảnh...';
+          txt=(await Tesseract.recognize(f,'vie+eng')).data.text;
+        }else{txt=await f.text();}
+        atFile={name:f.name,text:txt.slice(0,25000)};
+        fn.textContent='📄 '+f.name;ip.focus();
+      }catch(e){ft.style.display='none';alert('Lỗi đọc tệp: '+e);}
+    };
+
             txt+=pt+'\n';
           }
         }else if(/\.(png|jpe?g)$/.test(nm)){
