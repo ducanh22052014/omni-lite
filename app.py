@@ -36,7 +36,7 @@ def chat():
                 ]
                 messages = [{"role": "system", "content": sys_msg}] + formatted_hist + [{"role": "user", "content": user_content}]
                 comp = client.chat.completions.create(
-                    model="meta-llama/llama-4-scout-17b-16e-instruct",
+                    model="qwen/qwen3.8-27b",
                     messages=messages,
                     temperature=0.65,
                     max_tokens=4096,
