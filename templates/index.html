@@ -63,6 +63,10 @@
     .sb{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#ec4899);color:#fff;border:1px solid rgba(255,255,255,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(236,72,153,.5);transition:.2s}
     .sb:hover:not(:disabled){transform:scale(1.06);box-shadow:0 0 20px rgba(96,165,250,.7)}
     .sb:disabled{opacity:.45;cursor:not-allowed}
+    .tb{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:18px;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.35);color:#cbd5e1;cursor:pointer;font-size:13px;flex-shrink:0;transition:.2s}
+    .tb:hover{border-color:#f472b6;color:#fff}
+    .tb.on{background:linear-gradient(135deg,rgba(59,130,246,.35),rgba(236,72,153,.4));border-color:#f472b6;color:#fff;box-shadow:0 0 12px rgba(236,72,153,.45)}
+    .img-g{max-width:320px;width:100%;border-radius:12px;margin-top:8px;display:block;border:1px solid rgba(244,114,182,.4)}
   </style>
 </head>
 <body>
@@ -102,24 +106,40 @@
       const el=document.getElementById('omni-q');let i=0;
       tw=setInterval(()=>{if(!el||i>=q.length)return clearInterval(tw);el.textContent+=q[i++];},32);
     }
+        let md='chat';
+    const ib=document.getElementById('omni-ib');
+    ib.onclick=()=>{
+      md=(md==='img')?'chat':'img';
+      ib.classList.toggle('on',md==='img');
+      ip.placeholder=(md==='img')?'Nhập mô tả...':'Hỏi bất cứ điều gì...';
+      ip.focus();
+    };
     async function omniGo(){
       const t=ip.value.trim();if(!t||sb.disabled)return;
       const w=document.getElementById('omni-w');if(w)w.remove();
       ip.value='';sb.disabled=true;
       const u=document.createElement('div');u.className='m u';u.textContent=t;cw.appendChild(u);
-      const b=document.createElement('div');b.className='m b';b.innerHTML=ld('Đang suy nghĩ...');cw.appendChild(b);
-      bx.scrollTop=bx.scrollHeight;
+      const b=document.createElement('div');b.className='m b';
+      b.innerHTML=ld(md==='img'?'Đang tạo ảnh...':'Đang suy nghĩ...');
+      cw.appendChild(b);bx.scrollTop=bx.scrollHeight;
       try{
-        const res=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:t,history:h})});
-        const rd=res.body.getReader(),dc=new TextDecoder();let fl='',f1=true;
-        while(true){
-          const{done,value}=await rd.read();if(done)break;
-          if(f1){b.textContent='';f1=false;}
-          fl+=dc.decode(value,{stream:true});b.innerHTML=fmt(fl);bx.scrollTop=bx.scrollHeight;
+        if(md==='img'){
+          const res=await fetch('/draw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:t})});
+          const d=await res.json();
+          b.innerHTML='<div>Đã tạo ảnh: <b>'+d.prompt+'</b></div><img class="img-g" src="'+d.url+'">';
+          h.push({role:'user',content:t},{role:'assistant',content:'Đã tạo ảnh: '+d.prompt});
+        }else{
+          const res=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:t,history:h})});
+          const rd=res.body.getReader(),dc=new TextDecoder();let fl='',f1=true;
+          while(true){
+            const{done,value}=await rd.read();if(done)break;
+            if(f1){b.textContent='';f1=false;}
+            fl+=dc.decode(value,{stream:true});b.innerHTML=fmt(fl);bx.scrollTop=bx.scrollHeight;
+          }
+          b.innerHTML=fmt(fl);
+          if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([b]).catch(()=>{});
+          h.push({role:'user',content:t},{role:'assistant',content:fl});
         }
-        b.innerHTML=fmt(fl);
-        if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([b]).catch(()=>{});
-        h.push({role:'user',content:t},{role:'assistant',content:fl});
         sessionStorage.setItem(K,JSON.stringify(h));
       }catch(e){b.textContent='Lỗi kết nối: '+e;}
       finally{sb.disabled=false;ip.focus();}
