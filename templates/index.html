@@ -77,7 +77,7 @@
   </div></div>
   <script>
     const K='omni_lite_chat';
-    let h=JSON.parse(localStorage.getItem(K)||'[]'),tw;
+    let h=JSON.parse(sessionStorage.getItem(K)||'[]'),tw;
     const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb');
     const qs=['Xin chào, tôi có thể giúp gì cho bạn?','Chúng ta nên bắt đầu từ đâu nhỉ?','Hôm nay bạn đang tò mò về điều gì?','Bạn đang muốn khám phá ý tưởng gì nào?'];
     const st='<div class="st-box"><svg class="w-ring" viewBox="0 0 68 68"><defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="34" cy="34" r="30" fill="none" stroke="url(#rg)" stroke-width="2" stroke-linecap="round" stroke-dasharray="110 78"/></svg><svg class="w-st" viewBox="0 0 24 24"><defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path fill="url(#sg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div>';
@@ -88,7 +88,7 @@
       return (window.marked?marked.parse(c):c.replace(/\n/g,'<br>')).replace(/MATHBLOCK(\d+)ENDMATH/g,(_,i)=>mb[i]);
     }
     function omniNc(clear=true){
-      if(clear){h=[];localStorage.removeItem(K);}
+      if(clear){h=[];sessionStorage.removeItem(K);}
       clearInterval(tw);
       if(h.length){
         cw.innerHTML='';
@@ -120,7 +120,7 @@
         b.innerHTML=fmt(fl);
         if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([b]).catch(()=>{});
         h.push({role:'user',content:t},{role:'assistant',content:fl});
-        localStorage.setItem(K,JSON.stringify(h));
+        sessionStorage.setItem(K,JSON.stringify(h));
       }catch(e){b.textContent='Lỗi kết nối: '+e;}
       finally{sb.disabled=false;ip.focus();}
     }
