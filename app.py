@@ -13,16 +13,16 @@ def home():
 def chat():
     data = request.json
     msg = data.get("msg", "")
-    img = data.get("img", "") # Nhận chuỗi ảnh base64 nếu có
-    hist = data.get("history", [])[-20:]
+    img = data.get("img", "")
+    hist = data.get("history", [])[-10:]
     
     sys_msg = (
         "Bạn là Omni AI Lite, trợ lý AI thông minh, sâu sắc và chuyên nghiệp. "
         "Hãy trình bày câu trả lời có cấu trúc rõ ràng (sử dụng tiêu đề, gạch đầu dòng, bảng so sánh hoặc ví dụ thực tế minh họa) để người đọc hiểu trọn vẹn bản chất vấn đề, đồng thời điều chỉnh văn phong tự nhiên, cuốn hút theo từng đối tượng. "
         "Chỉ dùng công cụ tìm kiếm web khi cần tra cứu tác phẩm văn học, tên riêng hoặc sự kiện thực tế; khi tìm kiếm tiếng Việt phải đặt cả cụm từ khóa đầy đủ trong dấu ngoặc kép (ví dụ: \"sao chổi\", \"truyện Hạ Đỏ\") để tránh tra nhầm nghĩa đơn lẻ. "
         "Với các câu hỏi định nghĩa khoa học, toán học, thiên văn học phổ thông (như sao chổi, hành tinh, định lý), hãy tự giải thích trực tiếp sâu sắc và chuẩn xác mà không cần tìm kiếm web. "
+        "Luôn trả lời hoàn toàn bằng tiếng Việt tự nhiên, mạch lạc, tuyệt đối không dùng tiếng Trung hay lặp từ. "
         "Quy tắc định dạng ngầm (không nhắc lại): viết công thức toán học bằng LaTeX ($x^2$ hoặc $$x^2$$) và không chèn link ảnh."
-        "Luôn trả lời hoàn toàn bằng tiếng Việt tự nhiên, mạch lạc, tuyệt đối không dùng tiếng Trung hay lặp từ."
     )
     
     formatted_hist = [{"role": "assistant" if m["role"] == "model" else m["role"], "content": m["content"]} for m in hist]
@@ -30,7 +30,6 @@ def chat():
     def generate():
         try:
             if img:
-                # Nhánh 1: Có ảnh -> Dùng mô hình Llama 4 Vision nhìn ảnh trực tiếp
                 user_content = [
                     {"type": "text", "text": msg or "Hãy mô tả chi tiết và phân tích bức ảnh này."},
                     {"type": "image_url", "image_url": {"url": img}}
@@ -44,7 +43,6 @@ def chat():
                     stream=True
                 )
             else:
-                # Nhánh 2: Chỉ có chữ / PDF -> Dùng mô hình 120B suy luận + tìm kiếm web
                 messages = [{"role": "system", "content": sys_msg}] + formatted_hist + [{"role": "user", "content": msg}]
                 comp = client.chat.completions.create(
                     model="openai/gpt-oss-120b",
@@ -60,7 +58,11 @@ def chat():
                 if content:
                     yield content
         except Exception as e:
-            yield f"\nLỗi: {str(e)}"
+            err = str(e)
+            if "413" in err or "rate_limit_exceeded" in err or "too large" in err:
+                yield "Xin lỗi, tệp hoặc cuộc trò chuyện này có nội dung quá dài nên nằm ngoài khả năng xử lý hiện tại của tôi. Bạn hãy bấm **+ Cuộc trò chuyện mới** hoặc gửi nội dung ngắn gọn hơn nhé!"
+            else:
+                yield f"\nLỗi: {err}"
 
     return Response(stream_with_context(generate()), mimetype="text/plain")
 
