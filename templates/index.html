@@ -87,7 +87,7 @@
       <button id="omni-sb" class="sb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
     </div>
   </div>
-    <script>
+      <script>
     const K='omni_lite_chat';
     let h=JSON.parse(sessionStorage.getItem(K)||'[]'),tw,atFile=null;
     const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb');
@@ -95,6 +95,15 @@
     const qs=['Xin chào, tôi có thể giúp gì cho bạn?','Chúng ta nên bắt đầu từ đâu nhỉ?','Hôm nay bạn đang tò mò về điều gì?','Bạn đang muốn khám phá ý tưởng gì nào?'];
     const st='<div class="st-box"><svg class="w-ring" viewBox="0 0 68 68"><defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="34" cy="34" r="30" fill="none" stroke="url(#rg)" stroke-width="2" stroke-linecap="round" stroke-dasharray="110 78"/></svg><svg class="w-st" viewBox="0 0 24 24"><defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path fill="url(#sg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div>';
     const ld=t=>'<div class="ld"><div class="orb"><svg class="cm" viewBox="0 0 36 36"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="18" cy="18" r="14" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-dasharray="44 44"/></svg><svg class="st" viewBox="0 0 24 24"><path fill="url(#lg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div><span>'+t+'</span></div>';
+
+    function warnTooLong(name){
+      ft.style.display='none';fi.value='';atFile=null;
+      const w=document.getElementById('omni-w');if(w)w.remove();
+      const u=document.createElement('div');u.className='m u';u.textContent='📄 [Đính kèm: '+name+']';cw.appendChild(u);
+      const b=document.createElement('div');b.className='m b';
+      b.textContent='Xin lỗi, tệp này có nội dung quá dài nên nằm ngoài khả năng xử lý hiện tại của tôi. Bạn vui lòng chọn tệp ngắn hơn hoặc cắt nhỏ nội dung nhé!';
+      cw.appendChild(b);bx.scrollTop=bx.scrollHeight;
+    }
 
     document.getElementById('omni-ab').onclick=()=>fi.click();
     fi.onchange=async()=>{
@@ -118,11 +127,14 @@
           for(let i=1;i<=pdf.numPages;i++){
             const p=await pdf.getPage(i),c=await p.getTextContent();
             txt+=c.items.map(s=>s.str).join(' ')+'\n';
+            if(txt.length>12000) return warnTooLong(f.name);
           }
-          atFile={name:f.name,text:txt.slice(0,25000)};
+          atFile={name:f.name,text:txt};
           fn.textContent='📄 '+f.name;
         }else{
-          atFile={name:f.name,text:(await f.text()).slice(0,25000)};
+          const txt=await f.text();
+          if(txt.length>12000) return warnTooLong(f.name);
+          atFile={name:f.name,text:txt};
           fn.textContent='📄 '+f.name;
         }
         ip.focus();
@@ -199,4 +211,3 @@
   </script>
 </body>
 </html>
-
