@@ -91,109 +91,18 @@
       <button id="omni-sb" class="sb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
     </div>
   </div>
-  <script>
-    const K='omni_lite_chat';
-    let h=JSON.parse(sessionStorage.getItem(K)||'[]'),tw,atFile=null;
-    const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb');
-    const fi=document.getElementById('omni-f'),ft=document.getElementById('f-tag'),fn=document.getElementById('f-name');
-    const qs=['Xin chào, tôi có thể giúp gì cho bạn?','Chúng ta nên bắt đầu từ đâu nhỉ?','Hôm nay bạn đang tò mò về điều gì?','Bạn đang muốn khám phá ý tưởng gì nào?'];
-    const st='<div class="st-box"><svg class="w-ring" viewBox="0 0 68 68"><defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="34" cy="34" r="30" fill="none" stroke="url(#rg)" stroke-width="2" stroke-linecap="round" stroke-dasharray="110 78"/></svg><svg class="w-st" viewBox="0 0 24 24"><defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path fill="url(#sg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div>';
-    const ld=t=>'<div class="ld"><div class="orb"><svg class="cm" viewBox="0 0 36 36"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="18" cy="18" r="14" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-dasharray="44 44"/></svg><svg class="st" viewBox="0 0 24 24"><path fill="url(#lg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div><span>'+t+'</span></div>';
-
-    document.getElementById('omni-ab').onclick=()=>fi.click();
-       fi.onchange=async()=>{
-      const f=fi.files[0];if(!f)return;
-      fn.textContent='⏳ Đang đọc '+f.name+'...';ft.style.display='block';
-      try{
-        let txt='',nm=f.name.toLowerCase();
-        if(nm.endsWith('.pdf')){
-          pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-          const pdf=await pdfjsLib.getDocument(await f.arrayBuffer()).promise;
-          for(let i=1;i<=pdf.numPages;i++){
-            const p=await pdf.getPage(i),c=await p.getTextContent();
-            let pt=c.items.map(s=>s.str).join(' ').trim();
-            if(pt.length<15){
-              fn.textContent=`🔍 Đang quét OCR trang ${i}/${pdf.numPages}...`;
-              const vp=p.getViewport({scale:1.5}),cv=document.createElement('canvas');
-              cv.width=vp.width;cv.height=vp.height;
-              await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-              pt=(await Tesseract.recognize(cv,'vie+eng')).data.text;
-            }
-            txt+=pt+'\n';
-          }
-        }else if(/\.(png|jpe?g)$/.test(nm)){
-          fn.textContent='🔍 Đang quét chữ trong ảnh...';
-          txt=(await Tesseract.recognize(f,'vie+eng')).data.text;
-        }else{txt=await f.text();}
-        atFile={name:f.name,text:txt.slice(0,25000)};
-        fn.textContent='📄 '+f.name;ip.focus();
-      }catch(e){ft.style.display='none';alert('Lỗi đọc tệp: '+e);}
-    };
-
-            txt+=pt+'\n';
-          }
-        }else if(/\.(png|jpe?g)$/.test(nm)){
-          fn.textContent='🔍 Đang quét chữ trong ảnh...';
-          txt=(await Tesseract.recognize(f,'vie+eng')).data.text;
-        }else{txt=await f.text();}
-        atFile={name:f.name,text:txt.slice(0,25000)};
-        fn.textContent='📄 '+f.name;ip.focus();
-      }catch(e){ft.style.display='none';alert('Lỗi đọc tệp: '+e);}
-    };
-    document.getElementById('f-rm').onclick=()=>{atFile=null;fi.value='';ft.style.display='none';};
-
-    function fmt(s){
-      let c=s.replace(/<end_of_turn>/g,'').replace(/!\[.*?\]\(.*?\)/g,'').replace(/【.*?】/g,''),mb=[];
-      c=c.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\$\n]+?\$)/g,m=>{mb.push(m);return 'MATHBLOCK'+(mb.length-1)+'ENDMATH';});
-      return (window.marked?marked.parse(c):c.replace(/\n/g,'<br>')).replace(/MATHBLOCK(\d+)ENDMATH/g,(_,i)=>mb[i]);
-    }
-
-    function omniNc(clear=true){
-      if(clear){h=[];sessionStorage.removeItem(K);}
-      clearInterval(tw);
-      if(h.length){
-        cw.innerHTML='';
-        h.forEach(m=>{const d=document.createElement('div');d.className='m '+(m.role==='user'?'u':'b');m.role==='user'?d.textContent=m.content:d.innerHTML=fmt(m.content);cw.appendChild(d);});
-        if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([cw]).catch(()=>{});
-        bx.scrollTop=bx.scrollHeight;return;
-      }
-      const q=qs[Math.floor(Math.random()*qs.length)];
-      cw.innerHTML='<div id="omni-w" class="w">'+st+'<h1 id="omni-q" style="min-height:1.3em"></h1><div class="chips"><button class="chip" data-t="Ôn lại 7 hằng đẳng thức đáng nhớ">Gợi nhắc kiến thức</button><button class="chip" data-t="Gợi ý 5 ý tưởng quà tặng sinh nhật độc đáo">Lên ý tưởng</button><button class="chip" data-t="Tại sao bầu trời lại có màu xanh nhỉ?">Khám phá khoa học</button></div></div>';
-      cw.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ip.value=b.getAttribute('data-t');omniGo();});
-      const el=document.getElementById('omni-q');let i=0;
-      tw=setInterval(()=>{if(!el||i>=q.length)return clearInterval(tw);el.textContent+=q[i++];},32);
-    }
-
-    async function omniGo(){
-      const raw=ip.value.trim();if((!raw&&!atFile)||sb.disabled)return;
-      const w=document.getElementById('omni-w');if(w)w.remove();
-      const showTxt=atFile?`📄 [Đính kèm: ${atFile.name}]\n${raw}`:raw;
-      const sendTxt=atFile?`${raw||'Hãy phân tích tệp này:'}\n\n--- Nội dung tệp (${atFile.name}) ---\n\`\`\`\n${atFile.text}\n\`\`\``:raw;
-      ip.value='';sb.disabled=true;
-      if(atFile){atFile=null;fi.value='';ft.style.display='none';}
-      const u=document.createElement('div');u.className='m u';u.textContent=showTxt;cw.appendChild(u);
-      const b=document.createElement('div');b.className='m b';b.innerHTML=ld('Đang suy nghĩ...');cw.appendChild(b);
-      bx.scrollTop=bx.scrollHeight;
-      try{
-        const res=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:sendTxt,history:h})});
-        const rd=res.body.getReader(),dc=new TextDecoder();let fl='',f1=true;
-        while(true){
-          const{done,value}=await rd.read();if(done)break;
-          if(f1){b.textContent='';f1=false;}
-          fl+=dc.decode(value,{stream:true});b.innerHTML=fmt(fl);bx.scrollTop=bx.scrollHeight;
-        }
-        b.innerHTML=fmt(fl);
-        if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([b]).catch(()=>{});
-        h.push({role:'user',content:sendTxt},{role:'assistant',content:fl});
-        sessionStorage.setItem(K,JSON.stringify(h));
-      }catch(e){b.textContent='Lỗi kết nối: '+e;}
-      finally{sb.disabled=false;ip.focus();}
-    }
-
-    document.getElementById('omni-nc').onclick=()=>omniNc(true);
-    sb.onclick=omniGo;
-    ip.onkeydown=e=>{if(e.key==='Enter')omniGo();};
-    window.onload=()=>omniNc(false);
-  </script>
-</body>
-</html>
+  <body>
+  <div class="hd">
+    <h2>✦ Omni AI <small>Lite</small></h2>
+    <button class="btn-n" id="omni-nc">+ Cuộc trò chuyện mới</button>
+  </div>
+  <div id="omni-box"><div class="cw" id="cw"></div></div>
+  <div class="in-w">
+    <div id="f-tag" class="f-tag"><span class="f-pill"><span id="f-name"></span><button type="button" id="f-rm">×</button></span></div>
+    <div class="in">
+      <input type="file" id="omni-f" hidden accept=".txt,.py,.html,.css,.js,.json,.md,.csv,.pdf,.png,.jpg,.jpeg">
+      <button type="button" id="omni-ab" class="at-b" title="Đính kèm file / ảnh"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+      <input id="omni-p" placeholder="Hỏi bất cứ điều gì..." autocomplete="off">
+      <button id="omni-sb" class="sb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+    </div>
+  </div>
