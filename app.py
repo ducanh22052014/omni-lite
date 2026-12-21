@@ -1,5 +1,5 @@
-import os
-from flask import Flask, render_template, request, Response, stream_with_context
+import os, urllib.parse
+from flask import Flask, render_template, request, Response, stream_with_context, jsonify
 from groq import Groq
 
 app = Flask(__name__)
@@ -46,5 +46,16 @@ def chat():
 
     return Response(stream_with_context(generate()), mimetype="text/plain")
 
+@app.route("/draw", methods=["POST"])
+def draw():
+    raw = request.json.get("prompt", "")
+    res = client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=[{"role": "user", "content": f"Translate to English and add vibrant high-quality digital art details (ONLY output the English prompt): {raw}"}],
+        max_tokens=200, temperature=0.3
+    )
+    eng = (res.choices[0].message.content or "").strip()
+    url = f"https://pollinations.ai{urllib.parse.quote(eng)}?width=768&height=768&nologo=true"
+    return jsonify({"url": url, "prompt": f"{raw} ({eng})"})
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=7860)
