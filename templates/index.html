@@ -48,25 +48,24 @@
     .b th{background:rgba(15,23,42,.75);color:#f9a8d4}
     pre{background:rgba(9,13,22,.8);padding:10px;border-radius:8px;overflow-x:auto;margin:8px 0;font-family:monospace;font-size:13.5px;border:1px solid rgba(96,165,250,.35)}
     code{background:rgba(255,255,255,.12);padding:2px 5px;border-radius:4px;font-family:monospace}
+    .img-g{max-width:340px;width:100%;border-radius:12px;margin-top:8px;display:block;border:1px solid rgba(244,114,182,.4)}
     .ld{display:inline-flex;align-items:center;gap:10px;color:#e2e8f0}
     .orb{position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
     .cm{position:absolute;inset:0;animation:sp 1.2s linear infinite}
     .st{width:14px;height:14px;animation:pl 1.8s ease-in-out infinite}
     @keyframes pl{0%,100%{transform:scale(.9);filter:drop-shadow(0 0 4px rgba(96,165,250,.7))}50%{transform:scale(1.15);filter:drop-shadow(0 0 10px rgba(236,72,153,.95))}}
     @keyframes sp{to{transform:rotate(360deg)}}
-    @keyframes cl{0%,100%{fill:#3b82f6}50%{fill:#ec4899}}
     .in-w{padding:12px 16px 18px;background:transparent}
-    .in{max-width:1100px;margin:0 auto;background:rgba(30,41,59,.72);backdrop-filter:blur(18px);border:1.5px solid rgba(244,114,182,.65);border-radius:26px;padding:6px 8px 6px 20px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 18px rgba(236,72,153,.25);transition:.25s}
+    .in{max-width:1100px;margin:0 auto;background:rgba(30,41,59,.72);backdrop-filter:blur(18px);border:1.5px solid rgba(244,114,182,.65);border-radius:26px;padding:6px 8px 6px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 18px rgba(236,72,153,.25);transition:.25s}
     .in:focus-within{background:rgba(30,41,59,.88);border-color:#60a5fa;box-shadow:0 8px 32px rgba(0,0,0,.45),0 0 24px rgba(96,165,250,.45);transform:translateY(-1px)}
-    input{flex:1;background:transparent;border:none;color:#fff;font-size:15px;outline:none;padding:8px 0}
-    input::placeholder{color:#cbd5e1}
-    .sb{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#ec4899);color:#fff;border:1px solid rgba(255,255,255,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(236,72,153,.5);transition:.2s}
-    .sb:hover:not(:disabled){transform:scale(1.06);box-shadow:0 0 20px rgba(96,165,250,.7)}
-    .sb:disabled{opacity:.45;cursor:not-allowed}
     .tb{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:18px;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.35);color:#cbd5e1;cursor:pointer;font-size:13px;flex-shrink:0;transition:.2s}
     .tb:hover{border-color:#f472b6;color:#fff}
     .tb.on{background:linear-gradient(135deg,rgba(59,130,246,.35),rgba(236,72,153,.4));border-color:#f472b6;color:#fff;box-shadow:0 0 12px rgba(236,72,153,.45)}
-    .img-g{max-width:320px;width:100%;border-radius:12px;margin-top:8px;display:block;border:1px solid rgba(244,114,182,.4)}
+    input{flex:1;background:transparent;border:none;color:#fff;font-size:15px;outline:none;padding:8px 0}
+    input::placeholder{color:#cbd5e1}
+    .sb{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#ec4899);color:#fff;border:1px solid rgba(255,255,255,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(236,72,153,.5);transition:.2s;flex-shrink:0}
+    .sb:hover:not(:disabled){transform:scale(1.06);box-shadow:0 0 20px rgba(96,165,250,.7)}
+    .sb:disabled{opacity:.45;cursor:not-allowed}
   </style>
 </head>
 <body>
@@ -76,44 +75,54 @@
   </div>
   <div id="omni-box"><div class="cw" id="cw"></div></div>
   <div class="in-w"><div class="in">
+    <button id="omni-ib" class="tb" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Tạo ảnh</span></button>
     <input id="omni-p" placeholder="Hỏi bất cứ điều gì..." autocomplete="off">
     <button id="omni-sb" class="sb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
   </div></div>
   <script>
     const K='omni_lite_chat';
-    let h=JSON.parse(sessionStorage.getItem(K)||'[]'),tw;
-    const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb');
+    let h=JSON.parse(sessionStorage.getItem(K)||'[]'),tw,md='chat';
+    const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb'),ib=document.getElementById('omni-ib');
     const qs=['Xin chào, tôi có thể giúp gì cho bạn?','Chúng ta nên bắt đầu từ đâu nhỉ?','Hôm nay bạn đang tò mò về điều gì?','Bạn đang muốn khám phá ý tưởng gì nào?'];
     const st='<div class="st-box"><svg class="w-ring" viewBox="0 0 68 68"><defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="34" cy="34" r="30" fill="none" stroke="url(#rg)" stroke-width="2" stroke-linecap="round" stroke-dasharray="110 78"/></svg><svg class="w-st" viewBox="0 0 24 24"><defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path fill="url(#sg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div>';
     const ld=t=>'<div class="ld"><div class="orb"><svg class="cm" viewBox="0 0 36 36"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="18" cy="18" r="14" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-dasharray="44 44"/></svg><svg class="st" viewBox="0 0 24 24"><path fill="url(#lg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div><span>'+t+'</span></div>';
-    function fmt(s){
-      let c=s.replace(/<end_of_turn>/g,'').replace(/!\[.*?\]\(.*?\)/g,'').replace(/【.*?】/g,''),mb=[];
-      c=c.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\$\n]+?\$)/g,m=>{mb.push(m);return 'MATHBLOCK'+(mb.length-1)+'ENDMATH';});
-      return (window.marked?marked.parse(c):c.replace(/\n/g,'<br>')).replace(/MATHBLOCK(\d+)ENDMATH/g,(_,i)=>mb[i]);
-    }
-    function omniNc(clear=true){
-      if(clear){h=[];sessionStorage.removeItem(K);}
-      clearInterval(tw);
-      if(h.length){
-        cw.innerHTML='';
-        h.forEach(m=>{const d=document.createElement('div');d.className='m '+(m.role==='user'?'u':'b');m.role==='user'?d.textContent=m.content:d.innerHTML=fmt(m.content);cw.appendChild(d);});
-        if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([cw]).catch(()=>{});
-        bx.scrollTop=bx.scrollHeight;return;
-      }
-      const q=qs[Math.floor(Math.random()*qs.length)];
-      cw.innerHTML='<div id="omni-w" class="w">'+st+'<h1 id="omni-q" style="min-height:1.3em"></h1><div class="chips"><button class="chip" data-t="Ôn lại 7 hằng đẳng thức đáng nhớ">Gợi nhắc kiến thức</button><button class="chip" data-t="Gợi ý 5 ý tưởng quà tặng sinh nhật độc đáo">Lên ý tưởng</button><button class="chip" data-t="Tại sao bầu trời lại có màu xanh nhỉ?">Khám phá khoa học</button></div></div>';
-      cw.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ip.value=b.getAttribute('data-t');omniGo();});
-      const el=document.getElementById('omni-q');let i=0;
-      tw=setInterval(()=>{if(!el||i>=q.length)return clearInterval(tw);el.textContent+=q[i++];},32);
-    }
-        let md='chat';
-    const ib=document.getElementById('omni-ib');
+
     ib.onclick=()=>{
       md=(md==='img')?'chat':'img';
       ib.classList.toggle('on',md==='img');
       ip.placeholder=(md==='img')?'Nhập mô tả...':'Hỏi bất cứ điều gì...';
       ip.focus();
     };
+
+    function fmt(s){
+      let c=s.replace(/<end_of_turn>/g,'').replace(/!\[.*?\]\(.*?\)/g,'').replace(/【.*?】/g,''),mb=[];
+      c=c.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\$\n]+?\$)/g,m=>{mb.push(m);return 'MATHBLOCK'+(mb.length-1)+'ENDMATH';});
+      return (window.marked?marked.parse(c):c.replace(/\n/g,'<br>')).replace(/MATHBLOCK(\d+)ENDMATH/g,(_,i)=>mb[i]);
+    }
+
+    function omniNc(clear=true){
+      if(clear){h=[];sessionStorage.removeItem(K);}
+      clearInterval(tw);
+      if(h.length){
+        cw.innerHTML='';
+        h.forEach(m=>{
+          const d=document.createElement('div');
+          d.className='m '+(m.role==='user'?'u':'b');
+          if(m.role==='user') d.textContent=m.content;
+          else if(m.img) d.innerHTML='<div>Đã tạo ảnh: <b>'+m.prompt+'</b></div><img class="img-g" src="'+m.img+'">';
+          else d.innerHTML=fmt(m.content);
+          cw.appendChild(d);
+        });
+        if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([cw]).catch(()=>{});
+        bx.scrollTop=bx.scrollHeight;return;
+      }
+      const q=qs[Math.floor(Math.random()*qs.length)];
+      cw.innerHTML='<div id="omni-w" class="w">'+st+'<h1 id="omni-q" style="min-height:1.3em"></h1><div class="chips"><button class="chip" data-t="Ôn lại 7 hằng đẳng thức đáng nhớ">Gợi nhắc kiến thức</button><button class="chip" data-t="Gợi ý 5 ý tưởng quà tặng sinh nhật độc đáo">Lên ý tưởng</button><button class="chip" data-t="Tại sao bầu trời lại có màu xanh nhỉ?">Khám phá khoa học</button></div></div>';
+      cw.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(md==='img')ib.click();ip.value=b.getAttribute('data-t');omniGo();});
+      const el=document.getElementById('omni-q');let i=0;
+      tw=setInterval(()=>{if(!el||i>=q.length)return clearInterval(tw);el.textContent+=q[i++];},32);
+    }
+
     async function omniGo(){
       const t=ip.value.trim();if(!t||sb.disabled)return;
       const w=document.getElementById('omni-w');if(w)w.remove();
@@ -127,7 +136,7 @@
           const res=await fetch('/draw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:t})});
           const d=await res.json();
           b.innerHTML='<div>Đã tạo ảnh: <b>'+d.prompt+'</b></div><img class="img-g" src="'+d.url+'">';
-          h.push({role:'user',content:t},{role:'assistant',content:'Đã tạo ảnh: '+d.prompt});
+          h.push({role:'user',content:t},{role:'assistant',content:'Đã tạo ảnh: '+d.prompt,img:d.url,prompt:d.prompt});
         }else{
           const res=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:t,history:h})});
           const rd=res.body.getReader(),dc=new TextDecoder();let fl='',f1=true;
