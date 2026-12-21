@@ -55,7 +55,7 @@ def draw():
         max_tokens=200, temperature=0.3
     )
     eng = (res.choices[0].message.content or "").strip()
-    url = f"https://pollinations.ai{urllib.parse.quote(eng)}?width=768&height=768&nologo=true"
+    url = f"https://pollinations.ai{urllib.parse.quote(eng)}?width=768&height=768&model=flux&nologo=true"
     return jsonify({"url": url, "prompt": f"{raw} ({eng})"})
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=7860)
