@@ -9,6 +9,7 @@
     const cdn="https://cdn."+"jsdelivr.net/npm/";
     document.write('<scr'+'ipt src="'+cdn+'marked/marked.min.js"></scr'+'ipt>');
     document.write('<scr'+'ipt src="'+cdn+'mathjax@3/es5/tex-mml-chtml.js"></scr'+'ipt>');
+    document.write('<scr'+'ipt src="'+cdn+'pdfjs-dist@3.11.174/build/pdf.min.js"></scr'+'ipt>');
   </script>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
@@ -78,13 +79,13 @@
   <div class="in-w">
     <div id="f-tag" class="f-tag"><span class="f-pill"><span id="f-name"></span><button type="button" id="f-rm">×</button></span></div>
     <div class="in">
-      <input type="file" id="omni-f" hidden accept=".txt,.py,.html,.css,.js,.json,.md,.csv">
+      <input type="file" id="omni-f" hidden accept=".txt,.py,.html,.css,.js,.json,.md,.csv,.pdf">
       <button type="button" id="omni-ab" class="at-b" title="Đính kèm file"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
       <input id="omni-p" placeholder="Hỏi bất cứ điều gì..." autocomplete="off">
       <button id="omni-sb" class="sb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
     </div>
   </div>
-    <script>
+  <script>
     const K='omni_lite_chat';
     let h=JSON.parse(sessionStorage.getItem(K)||'[]'),tw,atFile=null;
     const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb');
@@ -94,11 +95,22 @@
     const ld=t=>'<div class="ld"><div class="orb"><svg class="cm" viewBox="0 0 36 36"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="18" cy="18" r="14" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-dasharray="44 44"/></svg><svg class="st" viewBox="0 0 24 24"><path fill="url(#lg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div><span>'+t+'</span></div>';
 
     document.getElementById('omni-ab').onclick=()=>fi.click();
-    fi.onchange=()=>{
+    fi.onchange=async()=>{
       const f=fi.files[0];if(!f)return;
-      const r=new FileReader();
-      r.onload=()=>{atFile={name:f.name,text:r.result};fn.textContent='📄 '+f.name;ft.style.display='block';ip.focus();};
-      r.readAsText(f);
+      fn.textContent='⏳ Đang đọc '+f.name+'...';ft.style.display='block';
+      try{
+        let txt='';
+        if(f.name.toLowerCase().endsWith('.pdf')){
+          pdfjsLib.GlobalWorkerOptions.workerSrc=cdn+'pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+          const pdf=await pdfjsLib.getDocument(await f.arrayBuffer()).promise;
+          for(let i=1;i<=pdf.numPages;i++){
+            const p=await pdf.getPage(i),c=await p.getTextContent();
+            txt+=c.items.map(s=>s.str).join(' ')+'\n';
+          }
+        }else{txt=await f.text();}
+        atFile={name:f.name,text:txt.slice(0,25000)};
+        fn.textContent='📄 '+f.name;ip.focus();
+      }catch(e){ft.style.display='none';alert('Không đọc được file này!');}
     };
     document.getElementById('f-rm').onclick=()=>{atFile=null;fi.value='';ft.style.display='none';};
 
