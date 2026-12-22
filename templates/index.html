@@ -90,8 +90,7 @@
   </div>
   <script>
     const K='omni_lite_chat';
-    if(performance.getEntriesByType('navigation')[0]?.type==='reload' && !performance.getEntriesByType('resource').some(r=>r.name.includes('marked') && r.transferSize===0)) localStorage.removeItem(K);
-    let h=JSON.parse(localStorage.getItem(K)||'[]'),tw,atFile=null;
+    if(performance.navigation&&performance.navigation.type===1&&!performance.getEntriesByType('resource').some(r=>r.name.indexOf('marked')>-1&&r.transferSize===0)) localStorage.removeItem(K);
     let h=JSON.parse(localStorage.getItem(K)||'[]'),tw,atFile=null;
     const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb');
     const fi=document.getElementById('omni-f'),ft=document.getElementById('f-tag'),fn=document.getElementById('f-name');
