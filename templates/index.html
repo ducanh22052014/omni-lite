@@ -88,11 +88,10 @@
       <button id="omni-sb" class="sb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
     </div>
   </div>
-  <script>
+    <script>
     const K='omni_lite_chat';
     if(window.name!=='omni_keep') localStorage.removeItem(K);
     window.name='omni_keep';
-    let h=JSON.parse(localStorage.getItem(K)||'[]'),tw,atFile=null;
     let h=JSON.parse(localStorage.getItem(K)||'[]'),tw,atFile=null;
     const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb');
     const fi=document.getElementById('omni-f'),ft=document.getElementById('f-tag'),fn=document.getElementById('f-name');
