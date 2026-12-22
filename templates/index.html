@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Omni Assistant (Lite)</title>
+  <title>Omni Assistant (Alpha)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNjBhNWZhIi8+PHN0b3Agb2Zmc2V0PSI1MCUiIHN0b3AtY29sb3I9IiNlODc5ZjkiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNmNDcyYjYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cGF0aCBmaWxsPSJ1cmwoI2cpIiBkPSJNMTIgMUMxMi43IDcuOCAxNi4yIDExLjMgMjMgMTJDMTYuMiAxMi43IDEyLjcgMTYuMiAxMiAyM0MxMS4zIDE2LjIgNy44IDEyLjcgMSAxMkM3LjggMTEuMyAxMS4zIDcuOCAxMiAxWiIvPjwvc3ZnPg==">
   <script>
     window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]}};
@@ -127,7 +127,7 @@
           for(let i=1;i<=pdf.numPages;i++){
             const p=await pdf.getPage(i),c=await p.getTextContent();
             txt+=c.items.map(s=>s.str).join(' ')+'\n';
-            if(txt.length>12000) return warnTooLong(f.name);
+            if(txt.length>100000) return warnTooLong(f.name);
           }
         }else if(nm.endsWith('.docx')){
           txt=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
@@ -145,7 +145,7 @@
         }else{
           txt=await f.text();
         }
-        if(txt.length>12000) return warnTooLong(f.name);
+        if(txt.length>100000) return warnTooLong(f.name);
         atFile={name:f.name,text:txt};
         fn.textContent='📄 '+f.name;ip.focus();
       }catch(e){ft.style.display='none';alert('Lỗi đọc tệp: '+e);}
