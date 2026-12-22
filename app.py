@@ -14,7 +14,7 @@ def chat():
     data = request.json
     msg = data.get("msg", "")
     img = data.get("img", "")
-    hist = data.get("history", [])[-10:]
+    hist = data.get("history", [])[-20:]
     
     sys_msg = (
         "Bạn là Omni AI Lite, trợ lý AI thông minh, sâu sắc và chuyên nghiệp. "
@@ -49,7 +49,7 @@ def chat():
                     messages=messages,
                     tools=[{"type": "browser_search"}],
                     reasoning_effort="medium",
-                    temperature=0.65,
+                    temperature=0.7,
                     max_tokens=4096,
                     stream=True
                 )
