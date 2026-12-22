@@ -217,10 +217,14 @@
     document.getElementById('omni-nc').onclick=()=>omniNc(true);
     sb.onclick=omniGo;
     ip.onkeydown=e=>{if(e.key==='Enter')omniGo();};
+    window.onbeforeunload=null;
     window.onload=()=>{
-    const rs=performance.getEntriesByType('resource').filter(r=>r.name.includes('jsdelivr'));
-    const isHardReload=rs.length>0 && rs.every(r=>r.transferSize>0);
-    omniNc(isHardReload);
+    const nav=performance.getEntriesByType('navigation')[0];
+    const isHardReload=nav && nav.type==='reload' && !sessionStorage.getItem('omni_loaded');
+    sessionStorage.setItem('omni_loaded','1');
+    omniNc(isHardReload);    
+    };
+
     };
 
   </script>
