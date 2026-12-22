@@ -44,7 +44,7 @@ def chat():
     def generate():
         try:
             host = "https://generativelanguage." + "googleapis.com"
-            path = "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=" + str(API_KEY)
+            path = "/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key=" + str(API_KEY)
             payload = {
                 "systemInstruction": {"parts": [{"text": sys_msg}]},
                 "contents": contents,
