@@ -8,7 +8,7 @@
   <script>
     window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]}};
     const base="https://cdn."+"jsdelivr.net/npm/";
-    ['marked/marked.min.js','mathjax@3/es5/tex-mml-chtml.js','pdfjs-dist@3.11.174/build/pdf.min.js'].forEach(p=>{
+        ['marked/marked.min.js', 'mathjax@3/es5/tex-mml-chtml.js', 'pdfjs-dist@3.11.174/build/pdf.min.js', 'mammoth@1.6.0/mammoth.browser.min.js', 'xlsx@0.18.5/dist/xlsx.full.min.js', 'jszip@3.10.1/dist/jszip.min.js'].forEach(p=>{
       const s=document.createElement('script');
       s.src=base+p;
       document.head.appendChild(s);
@@ -82,7 +82,7 @@
   <div class="in-w">
     <div id="f-tag" class="f-tag"><span class="f-pill"><span id="f-name"></span><button type="button" id="f-rm">×</button></span></div>
     <div class="in">
-      <input type="file" id="omni-f" hidden accept=".txt,.py,.html,.css,.js,.json,.md,.csv,.pdf,.png,.jpg,.jpeg,.webp">
+      <input type="file" id="omni-f" hidden accept=".txt,.py,.html,.css,.js,.json,.md,.csv,.pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx,.xls,.pptx">
       <button type="button" id="omni-ab" class="at-b" title="Đính kèm ảnh / tệp"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
       <input id="omni-p" placeholder="Hỏi bất cứ điều gì..." autocomplete="off">
       <button id="omni-sb" class="sb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
@@ -107,11 +107,11 @@
     }
 
     document.getElementById('omni-ab').onclick=()=>fi.click();
-    fi.onchange=async()=>{
+       fi.onchange=async()=>{
       const f=fi.files[0];if(!f)return;
       fn.textContent='⏳ Đang xử lý '+f.name+'...';ft.style.display='block';
       try{
-        let nm=f.name.toLowerCase();
+        let nm=f.name.toLowerCase(),txt='';
         if(/\.(png|jpe?g|webp)$/.test(nm)){
           const url=URL.createObjectURL(f),im=new Image();
           await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src=url;});
@@ -120,25 +120,34 @@
           cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
           URL.revokeObjectURL(url);
           atFile={name:f.name,img:cv.toDataURL('image/jpeg',0.85)};
-          fn.textContent='🖼️ '+f.name;
+          fn.textContent='🖼️ '+f.name;ip.focus();return;
         }else if(nm.endsWith('.pdf')){
           pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdfjs-dist@3.11.174/build/pdf.worker.min.js';
           const pdf=await pdfjsLib.getDocument(await f.arrayBuffer()).promise;
-          let txt='';
           for(let i=1;i<=pdf.numPages;i++){
             const p=await pdf.getPage(i),c=await p.getTextContent();
             txt+=c.items.map(s=>s.str).join(' ')+'\n';
             if(txt.length>12000) return warnTooLong(f.name);
           }
-          atFile={name:f.name,text:txt};
-          fn.textContent='📄 '+f.name;
+        }else if(nm.endsWith('.docx')){
+          txt=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+        }else if(/\.(xlsx|xls)$/.test(nm)){
+          const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+          wb.SheetNames.forEach(s=>{txt+=`--- Sheet: ${s} ---\n`+XLSX.utils.sheet_to_csv(wb.Sheets[s])+'\n';});
+        }else if(nm.endsWith('.pptx')){
+          const zip=await JSZip.loadAsync(await f.arrayBuffer());
+          const slides=Object.keys(zip.files).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a,b)=>a.match(/\d+/)[0]-b.match(/\d+/)[0]);
+          for(const s of slides){
+            const xml=await zip.files[s].async('text');
+            const doc=new DOMParser().parseFromString(xml,'text/xml');
+            txt+=`[Slide ${s.match(/\d+/)[0]}]: `+Array.from(doc.getElementsByTagName('a:t')).map(t=>t.textContent).join(' ')+'\n';
+          }
         }else{
-          const txt=await f.text();
-          if(txt.length>12000) return warnTooLong(f.name);
-          atFile={name:f.name,text:txt};
-          fn.textContent='📄 '+f.name;
+          txt=await f.text();
         }
-        ip.focus();
+        if(txt.length>12000) return warnTooLong(f.name);
+        atFile={name:f.name,text:txt};
+        fn.textContent='📄 '+f.name;ip.focus();
       }catch(e){ft.style.display='none';alert('Lỗi đọc tệp: '+e);}
     };
     document.getElementById('f-rm').onclick=()=>{atFile=null;fi.value='';ft.style.display='none';};
