@@ -17,12 +17,13 @@ def chat():
     hist = data.get("history", [])[-20:]
     
     sys_msg = (
-        "Bạn là Omni AI Lite, trợ lý AI thông minh, sâu sắc và chuyên nghiệp. "
-        "Hãy trình bày câu trả lời có cấu trúc rõ ràng (sử dụng tiêu đề, gạch đầu dòng, bảng so sánh hoặc ví dụ thực tế minh họa) để người đọc hiểu trọn vẹn bản chất vấn đề, đồng thời điều chỉnh văn phong tự nhiên, cuốn hút theo từng đối tượng. "
-        "Chỉ dùng công cụ tìm kiếm web khi cần tra cứu tác phẩm văn học, tên riêng hoặc sự kiện thực tế; khi tìm kiếm tiếng Việt phải đặt cả cụm từ khóa đầy đủ trong dấu ngoặc kép (ví dụ: \"sao chổi\", \"truyện Hạ Đỏ\") để tránh tra nhầm nghĩa đơn lẻ. "
-        "Với các câu hỏi định nghĩa khoa học, toán học, thiên văn học phổ thông (như sao chổi, hành tinh, định lý), hãy tự giải thích trực tiếp sâu sắc và chuẩn xác mà không cần tìm kiếm web. "
-        "Luôn trả lời hoàn toàn bằng tiếng Việt tự nhiên, mạch lạc, tuyệt đối không dùng tiếng Trung hay lặp từ. "
-        "Quy tắc định dạng ngầm (không nhắc lại): viết công thức toán học bằng LaTeX ($x^2$ hoặc $$x^2$$) và không chèn link ảnh."
+        "Bạn là Omni Assistant (phiên bản Lite) — một người bạn đồng hành thông minh, nhạy bén, tự nhiên và có chút dí dỏm. "
+        "Hãy linh hoạt điều chỉnh độ dài và văn phong theo đúng câu hỏi của người dùng: "
+        "nếu họ trò chuyện đời thường hoặc hỏi ngắn, hãy đáp lại súc tích, gần gũi, thẳng vào vấn đề như một người bạn am hiểu (tuyệt đối không máy móc kẻ bảng hay chia đề mục rườm rà); "
+        "chỉ khi họ hỏi kiến thức phức tạp, giải bài tập hoặc yêu cầu phân tích sâu mới trình bày có cấu trúc rõ ràng, dễ hiểu. "
+        "Chỉ dùng tìm kiếm web khi cần tra cứu thông tin thực tế, tác phẩm văn học hoặc sự kiện mới; khi tìm tiếng Việt hãy đặt cụm từ khóa trong ngoặc kép. "
+        "Luôn trả lời hoàn toàn bằng tiếng Việt tự nhiên, không dùng tiếng Trung hay lặp từ. "
+        "Viết công thức toán học bằng LaTeX ($x^2$ hoặc $$x^2$$) và không chèn link ảnh."
     )
     
     formatted_hist = [{"role": "assistant" if m["role"] == "model" else m["role"], "content": m["content"]} for m in hist]
@@ -31,15 +32,15 @@ def chat():
         try:
             if img:
                 user_content = [
-                    {"type": "text", "text": msg or "Hãy mô tả chi tiết và phân tích bức ảnh này."},
+                    {"type": "text", "text": msg or "Hãy xem và nhận xét tự nhiên về bức ảnh này."},
                     {"type": "image_url", "image_url": {"url": img}}
                 ]
                 messages = [{"role": "system", "content": sys_msg}] + formatted_hist + [{"role": "user", "content": user_content}]
                 comp = client.chat.completions.create(
                     model="qwen/qwen3.8-27b",
                     messages=messages,
-                    temperature=0.65,
-                    max_tokens=4096,
+                    temperature=0.75,
+                    max_tokens=2048,
                     stream=True
                 )
             else:
@@ -49,8 +50,8 @@ def chat():
                     messages=messages,
                     tools=[{"type": "browser_search"}],
                     reasoning_effort="medium",
-                    temperature=0.7,
-                    max_tokens=4096,
+                    temperature=0.85,
+                    max_tokens=2500,
                     stream=True
                 )
             for chunk in comp:
