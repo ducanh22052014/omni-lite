@@ -88,9 +88,9 @@
       <button id="omni-sb" class="sb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
     </div>
   </div>
-    <script>
+      <script>
     const K='omni_lite_chat';
-    let h=JSON.parse(localStorage.getItem(K)||'[]'),tw,atFile=null;
+    let h=JSON.parse(sessionStorage.getItem(K)||'[]'),tw,atFile=null;
     const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb');
     const fi=document.getElementById('omni-f'),ft=document.getElementById('f-tag'),fn=document.getElementById('f-name');
     const qs=['Xin chào, tôi có thể giúp gì cho bạn?','Chúng ta nên bắt đầu từ đâu nhỉ?','Hôm nay bạn đang tò mò về điều gì?','Bạn đang muốn khám phá ý tưởng gì nào?'];
@@ -159,7 +159,7 @@
     }
 
     function omniNc(clear=true){
-      if(clear){h=[];localStorage.removeItem(K);}
+      if(clear){h=[];sessionStorage.removeItem(K);}
       clearInterval(tw);
       if(h.length){
         cw.innerHTML='';
@@ -209,7 +209,7 @@
         if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([b]).catch(()=>{});
         const histUser=curFile&&curFile.img?`[Đã gửi ảnh: ${curFile.name}] ${raw}`:sendTxt;
         h.push({role:'user',content:histUser},{role:'assistant',content:fl});
-        localStorage.setItem(K,JSON.stringify(h));
+        sessionStorage.setItem(K,JSON.stringify(h));
       }catch(e){b.textContent='Lỗi kết nối: '+e;}
       finally{sb.disabled=false;ip.focus();}
     }
@@ -217,16 +217,7 @@
     document.getElementById('omni-nc').onclick=()=>omniNc(true);
     sb.onclick=omniGo;
     ip.onkeydown=e=>{if(e.key==='Enter')omniGo();};
-    window.onbeforeunload=null;
-    window.onload=()=>{
-    const nav=performance.getEntriesByType('navigation')[0];
-    const isHardReload=nav && nav.type==='reload' && !sessionStorage.getItem('omni_loaded');
-    sessionStorage.setItem('omni_loaded','1');
-    omniNc(isHardReload);    
-    };
-
-    };
-
+    window.onload=()=>omniNc(false);
   </script>
 </body>
 </html>
