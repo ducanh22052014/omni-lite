@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Omni Assistant </title>
+  <title>Omni Assistant (Lite)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNjBhNWZhIi8+PHN0b3Agb2Zmc2V0PSI1MCUiIHN0b3AtY29sb3I9IiNlODc5ZjkiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNmNDcyYjYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cGF0aCBmaWxsPSJ1cmwoI2cpIiBkPSJNMTIgMUMxMi43IDcuOCAxNi4yIDExLjMgMjMgMTJDMTYuMiAxMi43IDEyLjcgMTYuMiAxMiAyM0MxMS4zIDE2LjIgNy44IDEyLjcgMSAxMkM3LjggMTEuMyAxMS4zIDcuOCAxMiAxWiIvPjwvc3ZnPg==">
   <script>
     window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]}};
     const base="https://cdn."+"jsdelivr.net/npm/";
-        ['marked/marked.min.js', 'mathjax@3/es5/tex-mml-chtml.js', 'pdfjs-dist@3.11.174/build/pdf.min.js', 'mammoth@1.6.0/mammoth.browser.min.js', 'xlsx@0.18.5/dist/xlsx.full.min.js', 'jszip@3.10.1/dist/jszip.min.js'].forEach(p=>{
+    ['marked/marked.min.js','mathjax@3/es5/tex-mml-chtml.js','pdfjs-dist@3.11.174/build/pdf.min.js','mammoth@1.6.0/mammoth.browser.min.js','xlsx@0.18.5/dist/xlsx.full.min.js','jszip@3.10.1/dist/jszip.min.js'].forEach(p=>{
       const s=document.createElement('script');
       s.src=base+p;
       document.head.appendChild(s);
@@ -75,7 +75,7 @@
 </head>
 <body>
   <div class="hd">
-    <h2>✦ Omni <small>Lite</small></h2>
+    <h2>✦ Omni Assistant <small>Lite</small></h2>
     <button class="btn-n" id="omni-nc">+ Cuộc trò chuyện mới</button>
   </div>
   <div id="omni-box"><div class="cw" id="cw"></div></div>
@@ -83,14 +83,16 @@
     <div id="f-tag" class="f-tag"><span class="f-pill"><span id="f-name"></span><button type="button" id="f-rm">×</button></span></div>
     <div class="in">
       <input type="file" id="omni-f" hidden accept=".txt,.py,.html,.css,.js,.json,.md,.csv,.pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx,.xls,.pptx">
-      <button type="button" id="omni-ab" class="at-b" title="Đính kèm ảnh / tệp"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+      <button type="button" id="omni-ab" class="at-b" title="Đính kèm ảnh / tài liệu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
       <input id="omni-p" placeholder="Hỏi bất cứ điều gì..." autocomplete="off">
       <button id="omni-sb" class="sb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
     </div>
   </div>
-      <script>
+  <script>
     const K='omni_lite_chat';
-    let h=JSON.parse(sessionStorage.getItem(K)||'[]'),tw,atFile=null;
+    const nav=performance.getEntriesByType('navigation')[0];
+    if(nav&&nav.type==='reload'&&nav.transferSize>0) localStorage.removeItem(K);
+    let h=JSON.parse(localStorage.getItem(K)||'[]'),tw,atFile=null;
     const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb');
     const fi=document.getElementById('omni-f'),ft=document.getElementById('f-tag'),fn=document.getElementById('f-name');
     const qs=['Xin chào, tôi có thể giúp gì cho bạn?','Chúng ta nên bắt đầu từ đâu nhỉ?','Hôm nay bạn đang tò mò về điều gì?','Bạn đang muốn khám phá ý tưởng gì nào?'];
@@ -107,7 +109,7 @@
     }
 
     document.getElementById('omni-ab').onclick=()=>fi.click();
-       fi.onchange=async()=>{
+    fi.onchange=async()=>{
       const f=fi.files[0];if(!f)return;
       fn.textContent='⏳ Đang xử lý '+f.name+'...';ft.style.display='block';
       try{
@@ -159,7 +161,7 @@
     }
 
     function omniNc(clear=true){
-      if(clear){h=[];sessionStorage.removeItem(K);}
+      if(clear){h=[];localStorage.removeItem(K);}
       clearInterval(tw);
       if(h.length){
         cw.innerHTML='';
@@ -209,7 +211,7 @@
         if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([b]).catch(()=>{});
         const histUser=curFile&&curFile.img?`[Đã gửi ảnh: ${curFile.name}] ${raw}`:sendTxt;
         h.push({role:'user',content:histUser},{role:'assistant',content:fl});
-        sessionStorage.setItem(K,JSON.stringify(h));
+        localStorage.setItem(K,JSON.stringify(h));
       }catch(e){b.textContent='Lỗi kết nối: '+e;}
       finally{sb.disabled=false;ip.focus();}
     }
