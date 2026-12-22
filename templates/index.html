@@ -90,8 +90,6 @@
   </div>
     <script>
     const K='omni_lite_chat';
-    if(window.name!=='omni_keep') localStorage.removeItem(K);
-    window.name='omni_keep';
     let h=JSON.parse(localStorage.getItem(K)||'[]'),tw,atFile=null;
     const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb');
     const fi=document.getElementById('omni-f'),ft=document.getElementById('f-tag'),fn=document.getElementById('f-name');
@@ -219,7 +217,12 @@
     document.getElementById('omni-nc').onclick=()=>omniNc(true);
     sb.onclick=omniGo;
     ip.onkeydown=e=>{if(e.key==='Enter')omniGo();};
-    window.onload=()=>omniNc(false);
+    window.onload=()=>{
+      const rs=performance.getEntriesByType('resource').filter(r=>r.name.includes('jsdelivr'));
+      const isHardReload=rs.length>0 && rs.every(r=>r.transferSize>0);
+      omniNc(isHardReload);
+    };
+
   </script>
 </body>
 </html>
