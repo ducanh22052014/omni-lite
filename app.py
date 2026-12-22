@@ -50,7 +50,7 @@ def chat():
                     messages=messages,
                     tools=[{"type": "browser_search"}],
                     reasoning_effort="medium",
-                    temperature=0.85,
+                    temperature=0.75,
                     max_tokens=2500,
                     stream=True
                 )
