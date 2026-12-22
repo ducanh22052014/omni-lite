@@ -1,25 +1,50 @@
-import os, base64
+import os
+import json
+import requests
 from flask import Flask, render_template, request, Response, stream_with_context
-from google import genai
-from google.genai import types
 
 app = Flask(__name__)
-client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
-
-SYS_MSG = (
-    "Bạn là Omni Assistant (phiên bản Lite), trợ lý AI thông minh, nhạy bén và gần gũi. "
-    "Hãy bắt nhịp đúng tông giọng người dùng: trò chuyện đời thường thì súc tích, tự nhiên; "
-    "khi hỏi kiến thức hoặc bài tập mới trình bày chi tiết, rõ ràng. "
-    "Luôn trả lời bằng tiếng Việt tự nhiên, viết công thức toán bằng LaTeX ($x^2$ hoặc $$x^2$$)."
-)
+API_KEY = os.environ.get("GEMINI_API_KEY")
 
 @app.route("/")
 def home():
     return render_template("index.html")
-def generate():
+
+@app.route("/chat", methods=["POST"])
+def chat():
+    data = request.json
+    msg = data.get("msg", "")
+    img = data.get("img", "")
+    hist = data.get("history", [])[-20:]
+
+    sys_msg = (
+        "Bạn là Omni, một trợ lý AI thông minh, nhạy bén và gần gũi. "
+        "Hãy bắt nhịp đúng cảm xúc và tông giọng của người dùng: nếu họ đùa vui hoặc kể chuyện hài, hãy hưởng ứng tự nhiên, hài hước và thông minh; "
+        "nếu họ trò chuyện ngắn gọn, hãy đáp lại súc tích như một người bạn; "
+        "chỉ khi họ hỏi kiến thức, giải bài tập hoặc yêu cầu phân tích mới trình bày chi tiết, có cấu trúc rõ ràng. "
+        "Luôn trả lời hoàn toàn bằng tiếng Việt tự nhiên, không dùng tiếng Trung hay lặp từ. "
+        "Viết công thức toán học bằng LaTeX ($x^2$ hoặc $$x^2$$) và không chèn link ảnh."
+    )
+
+    contents = []
+    for m in hist:
+        role = "model" if m["role"] in ("model", "assistant") else "user"
+        contents.append({"role": role, "parts": [{"text": m["content"]}]})
+
+    user_parts = []
+    if img and "," in img:
+        user_parts.append({
+            "inline_data": {
+                "mime_type": "image/jpeg",
+                "data": img.split(",", 1)[1]
+            }
+        })
+    user_parts.append({"text": msg or "Hãy xem và nhận xét tự nhiên về bức ảnh này."})
+    contents.append({"role": "user", "parts": user_parts})
+    def generate():
         try:
             host = "https://generativelanguage." + "googleapis.com"
-            path = "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=" + API_KEY
+            path = "/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=" + str(API_KEY)
             payload = {
                 "systemInstruction": {"parts": [{"text": sys_msg}]},
                 "contents": contents,
@@ -39,3 +64,8 @@ def generate():
                                     yield p["text"]
         except Exception as e:
             yield f"\nLỗi: {str(e)}"
+
+    return Response(stream_with_context(generate()), mimetype="text/plain")
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=7860)
