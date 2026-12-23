@@ -84,10 +84,7 @@ def generate_image():
         if r_en.status_code == 200:
             en_prompt = r_en.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
 
-        from urllib.parse import quote
-        seed = os.urandom(3).hex()
-        img_url = "https:" + slash * 2 + "image.pollinations.ai" + slash + "prompt" + slash + quote(en_prompt) + f"?width=1024&height=1024&nologo=true&model=flux&seed={seed}"
-        return jsonify({"image": img_url})
+        return jsonify({"en_prompt": en_prompt})
     except Exception as e:
         return jsonify({"error": f"Lỗi tạo ảnh: {str(e)}"})
 
