@@ -82,7 +82,7 @@ def generate_image():
 
     try:
         slash = chr(47)
-        host = "https:" + slash * 2 + "https://googleapis.com"
+        host = "https://generativelanguage." + "googleapis.com"
         path = f"{slash}v1beta{slash}models{slash}gemini-3.5-flash-lite:generateContent?key={API_KEY}"
         p_req = {"contents": [{"role": "user", "parts": [{"text": f"Translate and expand this image prompt into detailed English in 1 short sentence, output ONLY the prompt: {prompt}"}]}]}
         r_en = requests.post(host + path, json=p_req, timeout=15)
