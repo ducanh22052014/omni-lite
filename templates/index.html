@@ -214,9 +214,9 @@
           if(data.en_prompt){
             const s=String.fromCharCode(47),q=encodeURIComponent(data.en_prompt),sd=Math.floor(Math.random()*999999);
             const urls=[
-              'https:'+s+s+'image.pollinations.ai'+s+'prompt'+s+q+'?width=1024&height=1024&nologo=true&seed='+sd,
-              'https:'+s+s+'api.airforce'+s+'imagine2?prompt='+q+'&model=flux',
-              'https:'+s+s+'https://onrender.com'+s+'v3'+s+'text2image?prompt='+q
+              'https:'+s+s+'image.pollinations.ai'+s+'prompt'+s+q+'?width=1024&height=1024&nologo=true&model=flux&seed='+sd,
+              'https:'+s+s+'image.pollinations.ai'+s+'prompt'+s+q+'?width=1024&height=1024&nologo=true&model=turbo&seed='+sd,
+              'https:'+s+s+'api.airforce'+s+'imagine2?prompt='+q+'&model=flux'
             ];
             let i=0;
             const tryImg=()=>{
