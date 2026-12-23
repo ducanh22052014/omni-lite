@@ -48,24 +48,28 @@ def chat():
             payload = {
                 "systemInstruction": {"parts": [{"text": sys_msg}]},
                 "contents": contents,
-                "generationConfig": {"temperature": 0.75, "maxOutputTokens": 4096}
+                "generationConfig": {"temperature": 0.75, "maxOutputTokens": 8192}
             }
-            with requests.post(host + path, json=payload, stream=True) as r:
+            with requests.post(host + path, json=payload, stream=True, timeout=60) as r:
                 if r.status_code != 200:
                     yield f"\nLỗi API ({r.status_code}): {r.text}"
                     return
-                for line in r.iter_lines():
-                    if line:
-                        s = line.decode("utf-8")
-                        if s.startswith("data: "):
-                            obj = json.loads(s[6:])
+                for line in r.iter_lines(decode_unicode=True):
+                    if line and line.startswith("data: "):
+                        try:
+                            obj = json.loads(line[6:])
                             for p in obj.get("candidates", [{}])[0].get("content", {}).get("parts", []):
                                 if "text" in p:
                                     yield p["text"]
+                        except Exception:
+                            continue
         except Exception as e:
-            yield f"\nLỗi: {str(e)}"
+            yield f"\nLỗi kết nối: {str(e)}"
 
-    return Response(stream_with_context(generate()), mimetype="text/plain")
+    resp = Response(stream_with_context(generate()), mimetype="text/plain")
+    resp.headers["Cache-Control"] = "no-cache"
+    resp.headers["X-Accel-Buffering"] = "no"
+    return resp
 
 @app.route("/generate-image", methods=["POST"])
 def generate_image():
