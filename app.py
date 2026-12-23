@@ -84,7 +84,7 @@ def generate_image():
         slash = chr(47)
         host = "https://generativelanguage." + "googleapis.com"
         path = f"{slash}v1beta{slash}models{slash}gemini-3.5-flash-lite:generateContent?key={API_KEY}"
-        p_req = {"contents": [{"role": "user", "parts": [{"text": f"Translate and expand this image prompt into detailed English in 1 short sentence, output ONLY the prompt: {prompt}"}]}]}
+        p_req = {"contents": [{"role": "user", "parts": [{"text": f"Act as a FLUX prompt engineer: translate and expand this Vietnamese idea into a vivid, detailed English prompt (35-60 words) with cinematic lighting, rich textures, natural composition, and symmetrical expressive eyes, output ONLY the final prompt: {prompt}"}]}]}
         r_en = requests.post(host + path, json=p_req, timeout=15)
         en_prompt = prompt
         if r_en.status_code == 200:
