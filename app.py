@@ -68,21 +68,33 @@ def chat():
     return Response(stream_with_context(generate()), mimetype="text/plain")
 
 @app.route("/generate-image", methods=["POST"])
+import base64
+from urllib.parse import quote
+
+@app.route("/generate-image", methods=["POST"])
 def generate_image():
     data = request.json
-    prompt = data.get("prompt", "")
-    img = data.get("img", "")
-
-    if not prompt and not img:
+    prompt = data.get("prompt", "").strip()
+    if not prompt:
         return jsonify({"error": "Bạn hãy nhập mô tả bức ảnh muốn vẽ nhé!"}), 400
 
-    parts = []
-    if img and "," in img:
-        parts.append({
-            "inline_data": {
-                "mime_type": "image/jpeg",
-                "data": img.split(",", 1)[1]
-            }
+    try:
+        host = "https://generativelanguage." + "googleapis.com"
+        path = f"/v1beta/models/gemini-3.5-flash-lite:generateContent?key={API_KEY}"
+        p_req = {"contents": [{"role": "user", "parts": [{"text": f"Translate and expand this image prompt into detailed English in 1 short sentence, output ONLY the prompt: {prompt}"}]}]}
+        r_en = requests.post(host + path, json=p_req, timeout=15)
+        en_prompt = prompt
+        if r_en.status_code == 200:
+            en_prompt = r_en.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+
+        img_url = f"https://pollinations.ai{quote(en_prompt)}?width=1024&height=1024&nologo=true"
+        r_img = requests.get(img_url, timeout=60)
+        if r_img.status_code == 200:
+            b64 = base64.b64encode(r_img.content).decode("utf-8")
+            return jsonify({"image": f"data:image/jpeg;base64,{b64}"})
+        return jsonify({"error": f"Lỗi máy chủ vẽ ảnh ({r_img.status_code})"})
+    except Exception as e:
+        return jsonify({"error": f"Lỗi tạo ảnh: {str(e)}"})
         })
     parts.append({"text": prompt or "Hãy tạo một bức ảnh sáng tạo dựa trên ảnh này."})
 
