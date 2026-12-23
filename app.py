@@ -76,22 +76,28 @@ def generate_image():
     if not prompt:
         return jsonify({"error": "Bạn hãy nhập mô tả bức ảnh muốn vẽ nhé!"}), 400
 
+    hf_token = os.environ.get("HF_TOKEN")
+    if not hf_token:
+        return jsonify({"error": "Chưa cấu hình biến HF_TOKEN trên Render!"}), 500
+
     try:
-        host = "https://generativelanguage." + "googleapis.com"
-        path = f"/v1beta/models/gemini-3.5-flash-lite:generateContent?key={API_KEY}"
+        slash = chr(47)
+        host = "https:" + slash * 2 + "https://googleapis.com"
+        path = f"{slash}v1beta{slash}models{slash}gemini-3.5-flash-lite:generateContent?key={API_KEY}"
         p_req = {"contents": [{"role": "user", "parts": [{"text": f"Translate and expand this image prompt into detailed English in 1 short sentence, output ONLY the prompt: {prompt}"}]}]}
         r_en = requests.post(host + path, json=p_req, timeout=15)
         en_prompt = prompt
         if r_en.status_code == 200:
             en_prompt = r_en.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-        img_host = "https://image.pollinations." + "ai/prompt/"
-        slash = chr(47)
-        img_url = "https:" + slash * 2 + "image.pollinations.ai" + slash + "prompt" + slash + quote(en_prompt) + "?width=1024&height=1024&nologo=true"
-        r_img = requests.get(img_url, timeout=60)
+
+        hf_url = "https:" + slash * 2 + "router.huggingface.co" + slash + "hf-inference" + slash + "models" + slash + "black-forest-labs" + slash + "FLUX.1-schnell"
+        headers = {"Authorization": f"Bearer {hf_token}"}
+        r_img = requests.post(hf_url, headers=headers, json={"inputs": en_prompt}, timeout=60)
+
         if r_img.status_code == 200:
             b64 = base64.b64encode(r_img.content).decode("utf-8")
             return jsonify({"image": f"data:image/jpeg;base64,{b64}"})
-        return jsonify({"error": f"Lỗi máy chủ vẽ ảnh ({r_img.status_code})"})
+        return jsonify({"error": f"Lỗi Hugging Face ({r_img.status_code}): {r_img.text}"})
     except Exception as e:
         return jsonify({"error": f"Lỗi tạo ảnh: {str(e)}"})
 
