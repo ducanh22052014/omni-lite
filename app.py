@@ -43,7 +43,7 @@ def chat():
 
     def generate():
         try:
-            host = "https://googleapis.com"
+            host = "https://generativelanguage." + "googleapis.com"
             path = f"/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key={API_KEY}"
             payload = {
                 "systemInstruction": {"parts": [{"text": sys_msg}]},
@@ -87,7 +87,7 @@ def generate_image():
     parts.append({"text": prompt or "Hãy tạo một bức ảnh sáng tạo dựa trên ảnh này."})
 
     try:
-        host = "https://googleapis.com"
+        host = "https://generativelanguage." + "googleapis.com"
         path = f"/v1beta/models/gemini-nano-banana-3:generateContent?key={API_KEY}"
         payload = {
             "contents": [{"role": "user", "parts": parts}],
