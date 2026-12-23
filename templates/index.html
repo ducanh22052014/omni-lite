@@ -199,7 +199,7 @@
 
       const sendTxt=(curFile&&curFile.text)?`${raw||'Hãy phân tích tệp này:'}\n\n--- Nội dung tệp (${curFile.name}) ---\n\`\`\`\n${curFile.text}\n\`\`\``:raw;
       const b=document.createElement('div');b.className='m b';
-      b.innerHTML=ld(imgMode?'Đang vẽ ảnh bằng AI...':(curFile&&curFile.img?'Đang xem ảnh...':'Đang suy nghĩ...'));
+      b.innerHTML=ld(imgMode?'Đang tạo ảnh bằng AI...':(curFile&&curFile.img?'Đang đánh giá bức ảnh...':'Đang suy nghĩ...'));
       cw.appendChild(b);
       bx.scrollTop=bx.scrollHeight;
 
@@ -220,7 +220,7 @@
             ];
             let i=0;
             const tryImg=()=>{
-              if(i>=urls.length){b.textContent='Các máy chủ tạo ảnh miễn phí đều đang quá tải, bạn thử lại sau ít phút nhé!';return;}
+              if(i>=urls.length){b.textContent='Các máy chủ tạo ảnh miễn phí đều đang quá tải, bạn thử lại sau nhé!';return;}
               const im=new Image();
               im.style='max-width:100%;border-radius:12px;display:block;box-shadow:0 4px 16px rgba(0,0,0,.35)';
               im.onload=()=>{b.innerHTML='';b.appendChild(im);bx.scrollTop=bx.scrollHeight;};
