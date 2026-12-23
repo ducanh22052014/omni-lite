@@ -208,15 +208,31 @@
           const res=await fetch('/generate-image',{
             method:'POST',
             headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({prompt:raw,img:curFile?curFile.img:''})
+            body:JSON.stringify({prompt:raw})
           });
           const data=await res.json();
-          if(data.image){
-            b.innerHTML=`<img src="${data.image}" style="max-width:100%;border-radius:12px;display:block;box-shadow:0 4px 16px rgba(0,0,0,.35)">`;
+          if(data.en_prompt){
+            const s=String.fromCharCode(47),q=encodeURIComponent(data.en_prompt),sd=Math.floor(Math.random()*999999);
+            const urls=[
+              'https:'+s+s+'image.pollinations.ai'+s+'prompt'+s+q+'?width=1024&height=1024&nologo=true&seed='+sd,
+              'https:'+s+s+'api.airforce'+s+'imagine2?prompt='+q+'&model=flux',
+              'https:'+s+s+'https://onrender.com'+s+'v3'+s+'text2image?prompt='+q
+            ];
+            let i=0;
+            const tryImg=()=>{
+              if(i>=urls.length){b.textContent='Các máy chủ tạo ảnh miễn phí đều đang quá tải, bạn thử lại sau ít phút nhé!';return;}
+              const im=new Image();
+              im.style='max-width:100%;border-radius:12px;display:block;box-shadow:0 4px 16px rgba(0,0,0,.35)';
+              im.onload=()=>{b.innerHTML='';b.appendChild(im);bx.scrollTop=bx.scrollHeight;};
+              im.onerror=()=>{i++;tryImg();};
+              im.src=urls[i];
+            };
+            tryImg();
           }else{
             b.textContent=data.error||'Không tạo được ảnh.';
           }
         }else{
+
           const res=await fetch('/chat',{
             method:'POST',
             headers:{'Content-Type':'application/json'},
