@@ -85,7 +85,8 @@ def generate_image():
         if r_en.status_code == 200:
             en_prompt = r_en.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
         img_host = "https://image.pollinations." + "ai/prompt/"
-        img_url = f"https://pollinations.ai{quote(en_prompt)}?width=1024&height=1024&nologo=true"
+        slash = chr(47)
+        img_url = "https:" + slash * 2 + "image.pollinations.ai" + slash + "prompt" + slash + quote(en_prompt) + "?width=1024&height=1024&nologo=true"
         r_img = requests.get(img_url, timeout=60)
         if r_img.status_code == 200:
             b64 = base64.b64encode(r_img.content).decode("utf-8")
