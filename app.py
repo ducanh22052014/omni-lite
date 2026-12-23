@@ -1,6 +1,8 @@
 import os
 import json
+import base64
 import requests
+from urllib.parse import quote
 from flask import Flask, render_template, request, Response, jsonify, stream_with_context
 
 app = Flask(__name__)
@@ -68,10 +70,6 @@ def chat():
     return Response(stream_with_context(generate()), mimetype="text/plain")
 
 @app.route("/generate-image", methods=["POST"])
-import base64
-from urllib.parse import quote
-
-@app.route("/generate-image", methods=["POST"])
 def generate_image():
     data = request.json
     prompt = data.get("prompt", "").strip()
@@ -93,31 +91,6 @@ def generate_image():
             b64 = base64.b64encode(r_img.content).decode("utf-8")
             return jsonify({"image": f"data:image/jpeg;base64,{b64}"})
         return jsonify({"error": f"Lỗi máy chủ vẽ ảnh ({r_img.status_code})"})
-    except Exception as e:
-        return jsonify({"error": f"Lỗi tạo ảnh: {str(e)}"})
-        })
-    parts.append({"text": prompt or "Hãy tạo một bức ảnh sáng tạo dựa trên ảnh này."})
-
-    try:
-        host = "https://generativelanguage." + "googleapis.com"
-        path = f"/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key={API_KEY}"
-        payload = {
-            "contents": [{"role": "user", "parts": parts}],
-            "generationConfig": {"responseModalities": ["IMAGE"]}
-        }
-        r = requests.post(host + path, json=payload, timeout=60)
-        if r.status_code != 200:
-            return jsonify({"error": f"Lỗi API ({r.status_code}): {r.text}"})
-
-        res_data = r.json()
-        res_parts = res_data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-        for p in res_parts:
-            inline = p.get("inlineData") or p.get("inline_data")
-            if inline and "data" in inline:
-                mime = inline.get("mimeType") or inline.get("mime_type") or "image/png"
-                return jsonify({"image": f"data:{mime};base64,{inline['data']}"})
-
-        return jsonify({"error": "Mô hình không trả về dữ liệu hình ảnh."})
     except Exception as e:
         return jsonify({"error": f"Lỗi tạo ảnh: {str(e)}"})
 
