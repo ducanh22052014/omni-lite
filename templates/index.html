@@ -76,7 +76,7 @@
 </head>
 <body>
   <div class="hd">
-    <h2>✦ Omni <small>Alpha</small></h2>
+    <h2>✦ Omni Assistant <small>Alpha</small></h2>
     <button class="btn-n" id="omni-nc">+ Cuộc trò chuyện mới</button>
   </div>
   <div id="omni-box"><div class="cw" id="cw"></div></div>
@@ -214,8 +214,8 @@
           if(data.en_prompt){
             const s=String.fromCharCode(47),q=encodeURIComponent(data.en_prompt),sd=Math.floor(Math.random()*999999);
             const urls=[
-              'https:'+s+s+'image.pollinations.ai'+s+'prompt'+s+q+'?width=1024&height=1024&nologo=true&model=flux&seed='+sd,
-              'https:'+s+s+'image.pollinations.ai'+s+'prompt'+s+q+'?width=1024&height=1024&nologo=true&model=turbo&seed='+sd,
+              'https:'+s+s+'image.pollinations.ai'+s+'prompt'+s+q+'?width=1024&height=768&nologo=true&model=flux&seed='+sd,
+              'https:'+s+s+'image.pollinations.ai'+s+'prompt'+s+q+'?width=1024&height=768&nologo=true&model=turbo&seed='+sd,
               'https:'+s+s+'api.airforce'+s+'imagine2?prompt='+q+'&model=flux'
             ];
             let i=0;
@@ -225,10 +225,11 @@
               im.crossOrigin='anonymous';
               im.style='max-width:100%;border-radius:12px;display:block;box-shadow:0 4px 16px rgba(0,0,0,.35)';
               im.onload=()=>{
+                if(i<2 && im.naturalWidth===im.naturalHeight){i++;tryImg();return;}
                 b.innerHTML='';b.appendChild(im);bx.scrollTop=bx.scrollHeight;
                 try{
-                  const c=document.createElement('canvas');c.width=512;c.height=512;
-                  c.getContext('2d').drawImage(im,0,0,512,512);
+                  const c=document.createElement('canvas');c.width=512;c.height=384;
+                  c.getContext('2d').drawImage(im,0,0,512,384);
                   lastImg=c.toDataURL('image/jpeg',0.8);
                   h.push({role:'user',content:'[Tạo ảnh]: '+raw},{role:'assistant',content:'[Đã tạo ảnh: '+data.en_prompt+']'});
                   sessionStorage.setItem(K,JSON.stringify(h));
