@@ -88,7 +88,7 @@ def generate_image():
 
     try:
         host = "https://generativelanguage." + "googleapis.com"
-        path = f"/v1beta/models/gemini-nano-banana-3:generateContent?key={API_KEY}"
+        path = f"/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key={API_KEY}"
         payload = {
             "contents": [{"role": "user", "parts": parts}],
             "generationConfig": {"responseModalities": ["IMAGE"]}
