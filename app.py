@@ -72,7 +72,7 @@ def generate_image():
     data = request.json
     prompt = data.get("prompt", "").strip()
     if not prompt:
-        return jsonify({"error": "Bạn hãy nhập mô tả bức ảnh muốn vẽ nhé!"}), 400
+        return jsonify({"error": "Bạn hãy nhập mô tả bức ảnh muốn tạo nhé!"}), 400
 
     try:
         slash = chr(47)
@@ -86,7 +86,7 @@ def generate_image():
 
         return jsonify({"en_prompt": en_prompt})
     except Exception as e:
-        return jsonify({"error": f"Lỗi xử lý mô tả ảnh: {str(e)}"})
+        return jsonify({"error": f"Lỗi tạo ảnh: {str(e)}"})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=7860)
