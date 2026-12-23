@@ -84,7 +84,7 @@ def generate_image():
         en_prompt = prompt
         if r_en.status_code == 200:
             en_prompt = r_en.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-
+        img_host = "https://image.pollinations." + "ai/prompt/"
         img_url = f"https://pollinations.ai{quote(en_prompt)}?width=1024&height=1024&nologo=true"
         r_img = requests.get(img_url, timeout=60)
         if r_img.status_code == 200:
