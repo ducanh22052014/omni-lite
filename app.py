@@ -1,7 +1,7 @@
 import os
 import json
 import requests
-from flask import Flask, render_template, request, Response, stream_with_context
+from flask import Flask, render_template, request, Response, jsonify, stream_with_context
 
 app = Flask(__name__)
 API_KEY = os.environ.get("GEMINI_API_KEY")
@@ -25,7 +25,6 @@ def chat():
         "Luôn trả lời hoàn toàn bằng tiếng Việt tự nhiên, dùng LaTeX ($x^2$ hoặc $$x^2$$) cho toán học và không chèn link ảnh."
     )
 
-
     contents = []
     for m in hist:
         role = "model" if m["role"] in ("model", "assistant") else "user"
@@ -41,10 +40,11 @@ def chat():
         })
     user_parts.append({"text": msg or "Hãy xem và nhận xét tự nhiên về bức ảnh này."})
     contents.append({"role": "user", "parts": user_parts})
+
     def generate():
         try:
-            host = "https://generativelanguage." + "googleapis.com"
-            path = "/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key=" + str(API_KEY)
+            host = "https://googleapis.com"
+            path = f"/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key={API_KEY}"
             payload = {
                 "systemInstruction": {"parts": [{"text": sys_msg}]},
                 "contents": contents,
@@ -66,6 +66,48 @@ def chat():
             yield f"\nLỗi: {str(e)}"
 
     return Response(stream_with_context(generate()), mimetype="text/plain")
+
+@app.route("/generate-image", methods=["POST"])
+def generate_image():
+    data = request.json
+    prompt = data.get("prompt", "")
+    img = data.get("img", "")
+
+    if not prompt and not img:
+        return jsonify({"error": "Bạn hãy nhập mô tả bức ảnh muốn vẽ nhé!"}), 400
+
+    parts = []
+    if img and "," in img:
+        parts.append({
+            "inline_data": {
+                "mime_type": "image/jpeg",
+                "data": img.split(",", 1)[1]
+            }
+        })
+    parts.append({"text": prompt or "Hãy tạo một bức ảnh sáng tạo dựa trên ảnh này."})
+
+    try:
+        host = "https://googleapis.com"
+        path = f"/v1beta/models/gemini-nano-banana-3:generateContent?key={API_KEY}"
+        payload = {
+            "contents": [{"role": "user", "parts": parts}],
+            "generationConfig": {"responseModalities": ["IMAGE"]}
+        }
+        r = requests.post(host + path, json=payload, timeout=60)
+        if r.status_code != 200:
+            return jsonify({"error": f"Lỗi API ({r.status_code}): {r.text}"})
+
+        res_data = r.json()
+        res_parts = res_data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+        for p in res_parts:
+            inline = p.get("inlineData") or p.get("inline_data")
+            if inline and "data" in inline:
+                mime = inline.get("mimeType") or inline.get("mime_type") or "image/png"
+                return jsonify({"image": f"data:{mime};base64,{inline['data']}"})
+
+        return jsonify({"error": "Mô hình không trả về dữ liệu hình ảnh."})
+    except Exception as e:
+        return jsonify({"error": f"Lỗi tạo ảnh: {str(e)}"})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=7860)
