@@ -76,10 +76,6 @@ def generate_image():
     if not prompt:
         return jsonify({"error": "Bạn hãy nhập mô tả bức ảnh muốn vẽ nhé!"}), 400
 
-    hf_token = os.environ.get("HF_TOKEN")
-    if not hf_token:
-        return jsonify({"error": "Chưa cấu hình biến HF_TOKEN trên Render!"}), 500
-
     try:
         slash = chr(47)
         host = "https://generativelanguage." + "googleapis.com"
@@ -90,14 +86,26 @@ def generate_image():
         if r_en.status_code == 200:
             en_prompt = r_en.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
 
-        hf_url = "https:" + slash * 2 + "router.huggingface.co" + slash + "hf-inference" + slash + "models" + slash + "black-forest-labs" + slash + "FLUX.1-schnell"
-        headers = {"Authorization": f"Bearer {hf_token}"}
-        r_img = requests.post(hf_url, headers=headers, json={"inputs": en_prompt}, timeout=60)
+        seed = int.from_bytes(os.urandom(3), "big")
+        p_base = "https:" + slash * 2 + "image.pollinations.ai" + slash + "prompt" + slash
+        af_base = "https:" + slash * 2 + "api.airforce" + slash + "imagine2?prompt="
 
-        if r_img.status_code == 200:
-            b64 = base64.b64encode(r_img.content).decode("utf-8")
-            return jsonify({"image": f"data:image/jpeg;base64,{b64}"})
-        return jsonify({"error": f"Lỗi Hugging Face ({r_img.status_code}): {r_img.text}"})
+        sources = [
+            f"{p_base}{quote(en_prompt)}?width=1024&height=1024&nologo=true&model=flux&seed={seed}",
+            f"{p_base}{quote(en_prompt)}?width=1024&height=1024&nologo=true&model=turbo&seed={seed}",
+            f"{af_base}{quote(en_prompt)}&model=flux"
+        ]
+
+        for url in sources:
+            try:
+                r_img = requests.get(url, timeout=25)
+                if r_img.status_code == 200 and r_img.headers.get("Content-Type", "").startswith("image/") and len(r_img.content) > 1000:
+                    b64 = base64.b64encode(r_img.content).decode("utf-8")
+                    return jsonify({"image": f"data:image/jpeg;base64,{b64}"})
+            except Exception:
+                continue
+
+        return jsonify({"error": "Không thể kết nối tới các máy chủ vẽ ảnh lúc này."})
     except Exception as e:
         return jsonify({"error": f"Lỗi tạo ảnh: {str(e)}"})
 
