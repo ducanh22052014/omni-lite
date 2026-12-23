@@ -51,10 +51,12 @@ def chat():
                 "generationConfig": {"temperature": 0.75, "maxOutputTokens": 8192}
             }
             with requests.post(host + path, json=payload, stream=True, timeout=60) as r:
+                r.encoding = "utf-8"
                 if r.status_code != 200:
                     yield f"\nLỗi API ({r.status_code}): {r.text}"
                     return
                 for line in r.iter_lines(decode_unicode=True):
+
                     if line and line.startswith("data: "):
                         try:
                             obj = json.loads(line[6:])
