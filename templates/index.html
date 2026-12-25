@@ -112,13 +112,41 @@
     const bx=document.getElementById('omni-box'),cw=document.getElementById('cw'),ip=document.getElementById('omni-p'),sb=document.getElementById('omni-sb');
     const fi=document.getElementById('omni-f'),fc=document.getElementById('omni-c'),ft=document.getElementById('f-tag'),fn=document.getElementById('f-name'),ib=document.getElementById('omni-ib');
     const qs=['Xin chào, tôi có thể giúp gì cho bạn?','Chúng ta nên bắt đầu từ đâu nhỉ?','Hôm nay bạn đang tò mò về điều gì?','Bạn đang muốn khám phá ý tưởng gì nào?'];
+    const imgQs=['Hôm nay bạn muốn AI vẽ bức tranh gì nào?','Hãy mô tả thế giới trong trí tưởng tượng của bạn!','Bạn muốn biến ý tưởng nào thành hình ảnh?'];
+    const chatChips=[
+      ['Gợi nhắc kiến thức','Ôn lại 7 hằng đẳng thức đáng nhớ'],
+      ['Lên ý tưởng','Gợi ý 5 ý tưởng quà tặng sinh nhật độc đáo'],
+      ['Khám phá khoa học','Tại sao bầu trời lại có màu xanh nhỉ?']
+    ];
+    const imgChips=[
+      ['Phong cảnh anime','Thành phố tương lai lung linh ánh đèn neon dưới bầu trời đầy sao theo phong cách anime'],
+      ['Thú cưng dễ thương','Một chú mèo phi hành gia đang trôi nổi ngoài vũ trụ và nhìn về phía Trái Đất'],
+      ['Thế giới kỳ ảo','Một thư viện cổ kính khổng lồ với những cuốn sách phát sáng bay lơ lửng']
+    ];
     const st='<div class="st-box"><svg class="w-ring" viewBox="0 0 68 68"><defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="34" cy="34" r="30" fill="none" stroke="url(#rg)" stroke-width="2" stroke-linecap="round" stroke-dasharray="110 78"/></svg><svg class="w-st" viewBox="0 0 24 24"><defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path fill="url(#sg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div>';
     const ld=t=>'<div class="ld"><div class="orb"><svg class="cm" viewBox="0 0 36 36"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle cx="18" cy="18" r="14" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-dasharray="44 44"/></svg><svg class="st" viewBox="0 0 24 24"><path fill="url(#lg)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/></svg></div><span>'+t+'</span></div>';
+
+    function typeGreeting(){
+      const el=document.getElementById('omni-q');if(!el)return;
+      clearInterval(tw);el.textContent='';
+      const list=imgMode?imgQs:qs,q=list[Math.floor(Math.random()*list.length)];
+      let i=0;
+      tw=setInterval(()=>{if(!el||i>=q.length)return clearInterval(tw);el.textContent+=q[i++];},32);
+    }
+
+    function updateChips(){
+      const list=imgMode?imgChips:chatChips;
+      cw.querySelectorAll('.chip').forEach((b,idx)=>{
+        if(list[idx]){b.textContent=list[idx][0];b.setAttribute('data-t',list[idx][1]);}
+      });
+    }
 
     ib.onclick=()=>{
       imgMode=!imgMode;
       ib.classList.toggle('active',imgMode);
       ip.placeholder=imgMode?'Mô tả bức ảnh bạn muốn AI tạo...':'Hỏi bất cứ điều gì...';
+      updateChips();
+      typeGreeting();
       ip.focus();
     };
 
@@ -194,11 +222,10 @@
         if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([cw]).catch(()=>{});
         bx.scrollTop=bx.scrollHeight;return;
       }
-      const q=qs[Math.floor(Math.random()*qs.length)];
-      cw.innerHTML='<div id="omni-w" class="w">'+st+'<h1 id="omni-q" style="min-height:1.3em"></h1><div class="chips"><button class="chip" data-t="Ôn lại 7 hằng đẳng thức đáng nhớ">Gợi nhắc kiến thức</button><button class="chip" data-t="Gợi ý 5 ý tưởng quà tặng sinh nhật độc đáo">Lên ý tưởng</button><button class="chip" data-t="Tại sao bầu trời lại có màu xanh nhỉ?">Khám phá khoa học</button></div></div>';
+      cw.innerHTML='<div id="omni-w" class="w">'+st+'<h1 id="omni-q" style="min-height:1.3em"></h1><div class="chips"><button class="chip"></button><button class="chip"></button><button class="chip"></button></div></div>';
+      updateChips();
       cw.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ip.value=b.getAttribute('data-t');omniGo();});
-      const el=document.getElementById('omni-q');let i=0;
-      tw=setInterval(()=>{if(!el||i>=q.length)return clearInterval(tw);el.textContent+=q[i++];},32);
+      typeGreeting();
     }
 
     async function omniGo(){
@@ -210,7 +237,11 @@
 
       const u=document.createElement('div');u.className='m u';
       if(curFile&&curFile.img){
-        u.innerHTML=`<img src="${curFile.img}" style="max-width:220px;border-radius:10px;display:block;margin-bottom:${raw?'6px':'0'}">`+(raw?`<div>${raw}</div>`:'');
+        const imgEl=document.createElement('img');
+        imgEl.src=curFile.img;
+        imgEl.style.cssText=`max-width:220px;border-radius:10px;display:block;margin-bottom:${raw?'6px':'0'}`;
+        u.appendChild(imgEl);
+        if(raw){const txtEl=document.createElement('div');txtEl.textContent=raw;u.appendChild(txtEl);}
       }else{
         u.textContent=curFile?`📄 [Đính kèm: ${curFile.name}]\n${raw}`:raw;
       }
