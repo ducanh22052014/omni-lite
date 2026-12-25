@@ -183,7 +183,7 @@
       cw.appendChild(u);
 
       const sendTxt=curFile?.text?`${raw||'Hãy phân tích tệp này:'}\n\n--- Nội dung tệp (${curFile.name}) ---\n\`\`\`\n${curFile.text}\n\`\`\``:raw;
-      const b=document.createElement('div');b.className='m b';b.innerHTML=ld(imgMode?'Đang vẽ bằng FLUX.1-schnell...':(curFile?.img?'Đang phân tích ảnh...':'Đang suy nghĩ...'));
+      const b=document.createElement('div');b.className='m b';b.innerHTML=ld(imgMode?'Đang tạo ảnh bằng FLUX.1-schnell...':(curFile?.img?'Đang phân tích ảnh...':'Đang suy nghĩ...'));
       cw.appendChild(b);bx.scrollTop=bx.scrollHeight;
 
       try{
