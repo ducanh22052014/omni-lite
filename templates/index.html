@@ -189,15 +189,22 @@
       try{
         if(imgMode){
           const data=await(await fetch('/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:raw})})).json();
-          if(data.en_prompt){
+          if(data.image_data){
+            const im=new Image();
+            im.style='max-width:100%;border-radius:12px;display:block;box-shadow:0 4px 16px rgba(0,0,0,.35)';
+            im.onload=()=>{
+              b.innerHTML='';b.appendChild(im);bx.scrollTop=bx.scrollHeight;
+              try{const c=document.createElement('canvas');c.width=512;c.height=384;c.getContext('2d').drawImage(im,0,0,512,384);lastImg=c.toDataURL('image/jpeg',.8);h.push({role:'user',content:'[Tạo ảnh]: '+raw},{role:'assistant',content:'[Đã tạo ảnh: '+data.en_prompt+']'});sessionStorage.setItem(K,JSON.stringify(h));}catch(e){}
+            };
+            im.src=data.image_data;
+          }else if(data.en_prompt){
             const s=String.fromCharCode(47),q=encodeURIComponent(data.en_prompt),sd=Math.floor(Math.random()*999999);
-            const urls=['https:'+s+s+'image.pollinations.ai'+s+'prompt'+s+q+'?width=1024&height=768&nologo=true&model=flux&seed='+sd,'https:'+s+s+'image.pollinations.ai'+s+'prompt'+s+q+'?width=1024&height=768&nologo=true&model=turbo&seed='+sd,'https:'+s+s+'api.airforce'+s+'imagine2?prompt='+q+'&model=flux'];
+            const urls=['https:'+s+s+'image.pollinations.ai'+s+'prompt'+s+q+'?width=1024&height=768&nologo=true&model=flux&seed='+sd,'https:'+s+s+'api.airforce'+s+'imagine2?prompt='+q+'&model=flux'];
             let i=0;
             const tryImg=()=>{
               if(i>=urls.length){b.textContent='Các máy chủ tạo ảnh đang bận, bạn thử mô tả khác nhé!';return;}
               const im=new Image();im.crossOrigin='anonymous';im.style='max-width:100%;border-radius:12px;display:block;box-shadow:0 4px 16px rgba(0,0,0,.35)';
               im.onload=()=>{
-                if(i<2&&im.naturalWidth===im.naturalHeight){i++;return tryImg();}
                 b.innerHTML='';b.appendChild(im);bx.scrollTop=bx.scrollHeight;
                 try{const c=document.createElement('canvas');c.width=512;c.height=384;c.getContext('2d').drawImage(im,0,0,512,384);lastImg=c.toDataURL('image/jpeg',.8);h.push({role:'user',content:'[Tạo ảnh]: '+raw},{role:'assistant',content:'[Đã tạo ảnh: '+data.en_prompt+']'});sessionStorage.setItem(K,JSON.stringify(h));}catch(e){}
               };
