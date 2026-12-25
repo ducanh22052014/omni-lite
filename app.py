@@ -88,6 +88,24 @@ def generate_image():
         if r_en.status_code == 200:
             en_prompt = r_en.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
 
+        cf_id = os.environ.get("CF_ACCOUNT_ID")
+        cf_token = os.environ.get("CF_API_TOKEN")
+        if cf_id and cf_token:
+            cf_url = f"https://cloudflare.com{cf_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+            r_cf = requests.post(
+                cf_url,
+                headers={"Authorization": f"Bearer {cf_token}"},
+                json={"prompt": en_prompt, "steps": 4},
+                timeout=30
+            )
+            if r_cf.status_code == 200:
+                img_b64 = r_cf.json().get("result", {}).get("image")
+                if img_b64:
+                    return jsonify({
+                        "en_prompt": en_prompt,
+                        "image_data": f"data:image/jpeg;base64,{img_b64}"
+                    })
+
         return jsonify({"en_prompt": en_prompt})
     except Exception as e:
         return jsonify({"error": f"Lỗi tạo ảnh: {str(e)}"})
