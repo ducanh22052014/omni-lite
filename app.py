@@ -91,7 +91,8 @@ def generate_image():
         cf_id = os.environ.get("CF_ACCOUNT_ID")
         cf_token = os.environ.get("CF_API_TOKEN")
         if cf_id and cf_token:
-            cf_url = f"https://cloudflare.com{cf_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+            cf_base = "https://api." + "cloudflare.com" + "/client/v4/accounts/"
+            cf_url = cf_base + cf_id + "/ai/run/@cf/black-forest-labs/flux-1-schnell"
             r_cf = requests.post(
                 cf_url,
                 headers={"Authorization": f"Bearer {cf_token}"},
