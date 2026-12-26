@@ -6,7 +6,7 @@ KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 CF_ID = os.environ.get("CF_ACCOUNT_ID", "").strip()
 CF_TK = os.environ.get("CF_API_TOKEN", "").strip()
 
-MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
+MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
 S = chr(47)
 G_BASE = "https:" + S + S + "generativelanguage" + "." + "googleapis.com" + S + "v1beta" + S + "models" + S
 CF_URL = "https:" + S + S + "api" + "." + "cloudflare.com" + S + "client" + S + "v4" + S + "accounts" + S + CF_ID + S + "ai" + S + "run" + S + "@cf" + S + "black-forest-labs" + S + "flux-1-schnell"
