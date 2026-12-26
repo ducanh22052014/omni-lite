@@ -31,7 +31,7 @@
     .w-ring{position:absolute;inset:0;width:100%;height:100%;animation:ringIntro 1.35s cubic-bezier(.22,1,.36,1) 1 forwards}
     .w-st{width:44px;height:44px;filter:drop-shadow(0 0 18px rgba(236,72,153,.8));animation:starIntro 1.3s cubic-bezier(.22,1,.36,1) 1 forwards}
     @keyframes starIntro{0%,100%{transform:scale(1);filter:drop-shadow(0 0 18px rgba(236,72,153,.8))}25%,65%{transform:scale(1.4);filter:drop-shadow(0 0 28px rgba(236,72,153,1))}}
-    @keyframes ringIntro{0%{transform:scale(.4) rotate(135deg);opacity:0}35%{transform:scale(1.2) rotate(225deg);opacity:1}70%{transform:scale(1.2) rotate(315deg);opacity:1}100%{transform:scale(.15) rotate(315deg);opacity:0}}
+    @keyframes ringIntro{0%{transform:scale(.4) rotate(-195deg);opacity:0}35%{transform:scale(1.2) rotate(-105deg);opacity:1}70%{transform:scale(1.2) rotate(-15deg);opacity:1}100%{transform:scale(.15) rotate(-15deg);opacity:0}}
     .w h1{font-size:26px;background:linear-gradient(90deg,#93c5fd,#f0abfc,#f9a8d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
     .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
     .chip{backdrop-filter:blur(10px);border:1px solid rgba(244,114,182,.35);padding:9px 15px;border-radius:20px;font-size:13.5px}.chip:hover{border-color:#60a5fa;background:rgba(59,130,246,.3);color:#fff}
@@ -99,7 +99,7 @@
     const chatChips=new Array(new Array('Gợi nhắc kiến thức','Ôn lại 7 hằng đẳng thức đáng nhớ'),new Array('Lên ý tưởng','Gợi ý 5 ý tưởng quà tặng sinh nhật độc đáo'),new Array('Khám phá khoa học','Tại sao bầu trời lại có màu xanh nhỉ?'));
     const imgChips=new Array(new Array('Phong cảnh anime','Thành phố tương lai lung linh ánh đèn neon dưới bầu trời đầy sao theo phong cách anime'),new Array('Thú cưng dễ thương','Một chú mèo phi hành gia đang trôi nổi ngoài vũ trụ và nhìn về phía Trái Đất'),new Array('Thế giới kỳ ảo','Một thư viện cổ kính khổng lồ với những cuốn sách phát sáng bay lơ lửng'));
     const starPath='M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z';
-    const st=`<div class="st-box"><svg class="w-ring" style="overflow:visible" viewBox="0 0 68 68"><circle cx="34" cy="34" r="26" fill="none" stroke="url(#og)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="82 82"/></svg><svg class="w-st" viewBox="0 0 24 24"><path fill="url(#og)" d="${starPath}"/></svg></div>`;
+    const st=`<div class="st-box"><svg class="w-ring" style="overflow:visible" viewBox="0 0 68 68"><circle cx="34" cy="34" r="26" fill="none" stroke="url(#og)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="55 110"/></svg><svg class="w-st" viewBox="0 0 24 24"><path fill="url(#og)" d="${starPath}"/></svg></div>`;
     const ld=t=>`<div class="ld"><div class="orb"><svg class="cm" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="url(#og)" stroke-width="2.5" stroke-dasharray="44 44"/></svg><svg class="st" viewBox="0 0 24 24"><path fill="url(#og)" d="${starPath}"/></svg></div><span>${t}</span></div>`;
     const svgCopy='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
     const svgDl='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
