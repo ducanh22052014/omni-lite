@@ -31,8 +31,8 @@
     .w-ring{position:absolute;inset:0;width:100%;height:100%;animation:ringIntro 1.35s cubic-bezier(.22,1,.36,1) 1 forwards}
     .w-st{width:44px;height:44px;filter:drop-shadow(0 0 18px rgba(236,72,153,.8));animation:starIntro 1.3s cubic-bezier(.22,1,.36,1) 1 forwards}
     @keyframes starIntro{0%,100%{transform:scale(1);filter:drop-shadow(0 0 18px rgba(236,72,153,.8))}25%,65%{transform:scale(1.4);filter:drop-shadow(0 0 28px rgba(236,72,153,1))}}
-    @keyframes ringIntro{0%{transform:scale(.15) rotate(180deg);opacity:0}28%{transform:scale(1.2) rotate(180deg);opacity:1}62%{transform:scale(1.2) rotate(360deg);opacity:1}82%{transform:translate(-24px,-20px) scale(.2) rotate(450deg);opacity:.9}100%{transform:translate(-26px,-22px) scale(0) rotate(480deg);opacity:0}}
-    .w-st2{position:absolute;top:2px;left:0;width:16px;height:16px;filter:drop-shadow(0 0 10px rgba(96,165,250,.95));opacity:0;animation:starPop .55s cubic-bezier(.34,1.56,.64,1) .98s forwards}
+    @keyframes ringIntro{0%{transform:scale(.15) rotate(180deg);opacity:0}28%{transform:scale(1.2) rotate(180deg);opacity:1}62%{transform:scale(1.2) rotate(360deg);opacity:1}82%{transform:translate(24px,-20px) scale(.2) rotate(450deg);opacity:.9}100%{transform:translate(26px,-22px) scale(0) rotate(480deg);opacity:0}}
+    .w-st2{position:absolute;top:2px;right:0;width:16px;height:16px;filter:drop-shadow(0 0 10px rgba(96,165,250,.95));opacity:0;animation:starPop .55s cubic-bezier(.34,1.56,.64,1) .98s forwards}
     @keyframes starPop{0%{transform:scale(0) rotate(-45deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
     .w h1{font-size:26px;background:linear-gradient(90deg,#93c5fd,#f0abfc,#f9a8d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
     .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
