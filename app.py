@@ -72,25 +72,38 @@ def generate_image():
     prompt = ((request.get_json(silent=True) or {}).get("prompt") or "").strip()
     if not prompt:
         return jsonify({"error": "Vui lòng nhập mô tả hình ảnh."}), 400
+
     en = prompt
     if KEY:
         try:
-            p = {"contents": [{"parts": [{"text": f"Translate this image request into a detailed English prompt for FLUX.1, focusing strictly on the exact subject mentioned without adding any new people, animals, or unrelated objects. If NSFW/violent/unsafe, reply ONLY: UNSAFE. Otherwise reply ONLY the English prompt:\n{prompt}"}]}], "generationConfig": {"temperature": 0.3, "maxOutputTokens": 200, "thinkingConfig": {"thinkingBudget": 0}}}
-            r = requests.post(f"{G_API}:generateContent?key={KEY}", json=p, timeout=20)
+            trans_url = f"https://googleapis.com{MODEL}:generateContent?key={KEY}"
+            p = {
+                "contents": [{"parts": [{"text": f"Translate this image description into a clear, detailed English prompt for FLUX.1, strictly preserving the exact main subject without adding unrelated people, animals, or objects. If NSFW/violent/unsafe, reply ONLY: UNSAFE. Otherwise reply ONLY the English prompt:\n{prompt}"}]}],
+                "generationConfig": {"temperature": 0.3, "maxOutputTokens": 250, "thinkingConfig": {"thinkingBudget": 0}}
+            }
+            r = requests.post(trans_url, json=p, timeout=20)
             if r.status_code == 200:
                 t = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                if t.upper() == "UNSAFE": return jsonify({"error": "Tôi không thể hỗ trợ yêu cầu này vì lý do an toàn."}), 400
-                if t: en = t
-        except Exception:
-            pass
+                if t.upper() == "UNSAFE":
+                    return jsonify({"error": "Tôi không thể hỗ trợ yêu cầu này vì lý do an toàn."}), 400
+                if t:
+                    en = t
+        except Exception as e:
+            print("Lỗi dịch prompt:", e)
+
     if CF_ID and CF_TK:
         try:
-            r = requests.post(CF_URL, headers={"Authorization": f"Bearer {CF_TK}"}, json={"prompt": en}, timeout=45)
-            b64 = r.json().get("result", {}).get("image") if r.status_code == 200 else None
-            if b64: return jsonify({"image_data": f"data:image/jpeg;base64,{b64}", "en_prompt": en})
-        except Exception:
-            pass
+            cf_url = f"https://cloudflare.com{CF_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+            r = requests.post(cf_url, headers={"Authorization": f"Bearer {CF_TK}"}, json={"prompt": en}, timeout=45)
+            if r.status_code == 200:
+                b64 = r.json().get("result", {}).get("image")
+                if b64:
+                    return jsonify({"image_data": f"data:image/jpeg;base64,{b64}", "en_prompt": en})
+        except Exception as e:
+            print("Lỗi Cloudflare FLUX:", e)
+
     return jsonify({"en_prompt": en})
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
