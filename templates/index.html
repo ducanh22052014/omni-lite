@@ -8,7 +8,7 @@
   <script>
     window.MathJax={tex:{inlineMath:new Array(new Array('$','$'),new Array('\\(','\\)')),displayMath:new Array(new Array('$$','$$'),new Array('\\[','\\]'))}};
     const base="https://cdn."+"jsdelivr.net/npm/";
-    new Array('marked/marked.min.js','mathjax@3/es5/tex-mml-chtml.js','pdfjs-dist@3.11.174/build/pdf.min.js','mammoth@1.6.0/mammoth.browser.min.js','xlsx@0.18.5/dist/xlsx.full.min.js','jszip@3.10.1/dist/jszip.min.js','html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js').forEach(p=>{let s=document.createElement('script');s.src=base+p;document.head.appendChild(s)});
+    new Array('marked/marked.min.js','mathjax@3/es5/tex-mml-chtml.js','pdfjs-dist@3.11.174/build/pdf.min.js','mammoth@1.6.0/mammoth.browser.min.js','xlsx@0.18.5/dist/xlsx.full.min.js','jszip@3.10.1/dist/jszip.min.js','html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js','canvas-confetti@1.9.3/dist/confetti.browser.min.js').forEach(p=>{let s=document.createElement('script');s.src=base+p;document.head.appendChild(s)});
   </script>
   <style>
     :root{--g:linear-gradient(90deg,#60a5fa,#e879f9,#f472b6)}
@@ -181,9 +181,17 @@
         }
       }catch(e){b.textContent='Lỗi kết nối: '+e}finally{sb.disabled=false;ip.focus()}
     }
+    function autoHoliday(){
+      if(!window.confetti)return;
+      const d=new Date(),m=d.getMonth()+1,day=d.getDate(),lun=new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'}).format(d).split('/').map(Number),lm=lun.at(0),lday=lun.at(1);
+      if((m===12&&day>=31)||(m===1&&day<=2)){confetti({particleCount:55,angle:60,spread:55,origin:{x:0,y:.7}});confetti({particleCount:55,angle:120,spread:55,origin:{x:1,y:.7}})}
+      else if(lm===1&&lday<=5)confetti({particleCount:35,spread:100,origin:{y:0},colors:new Array('#f472b6','#fb7185','#facc15'),gravity:.45,scalar:.9});
+      else if(m===12&&(day===24||day===25))confetti({particleCount:40,spread:120,origin:{y:0},colors:new Array('#ffffff','#e0f2fe'),gravity:.35,scalar:.8});
+      else if(lm===8&&lday>=14&&lday<=16)confetti({particleCount:35,spread:90,origin:{y:.1},colors:new Array('#facc15','#fb923c'),shapes:new Array('star'),gravity:.5});
+    }
     $('omni-nc').onclick=()=>omniNc(true);sb.onclick=omniGo;ip.onkeydown=e=>{if(e.key==='Enter')omniGo()};
     ip.onpaste=e=>{for(const it of(e.clipboardData||window.clipboardData).items)if(it.type.includes('image')){const dt=new DataTransfer();dt.items.add(it.getAsFile());fi.files=dt.files;fi.onchange();break}};
-    window.onload=()=>omniNc(false);
+    window.onload=()=>{omniNc(false);setTimeout(autoHoliday,800)};
   </script>
 </body>
 </html>
