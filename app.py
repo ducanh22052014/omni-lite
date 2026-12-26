@@ -10,6 +10,7 @@ MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
 S = chr(47)
 G_BASE = "https:" + S + S + "generativelanguage" + "." + "googleapis.com" + S + "v1beta" + S + "models" + S
 CF_URL = "https:" + S + S + "api" + "." + "cloudflare.com" + S + "client" + S + "v4" + S + "accounts" + S + CF_ID + S + "ai" + S + "run" + S + "@cf" + S + "black-forest-labs" + S + "flux-1-schnell"
+SAFETY = [{"category": c, "threshold": "BLOCK_ONLY_HIGH"} for c in ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"]]
 
 SYS = (
     "QUY TẮC TỐI THƯỢNG: Nếu câu hỏi hoặc hình ảnh liên quan đến nội dung khiêu dâm/tình dục thô tục (NSFW), nguy hiểm, bạo lực, vi phạm pháp luật hoặc tiêu chuẩn an toàn, "
@@ -52,7 +53,7 @@ def chat():
             cfg = {"temperature": 0.7, "maxOutputTokens": 8192}
             if "lite" not in m:
                 cfg["thinkingConfig"] = {"thinkingBudget": 0}
-            payload = {"system_instruction": {"parts": [{"text": SYS}]}, "contents": contents, "generationConfig": cfg}
+            payload = {"system_instruction": {"parts": [{"text": SYS}]}, "contents": contents, "generationConfig": cfg, "safetySettings": SAFETY}
             try:
                 with requests.post(f"{G_BASE}{m}:streamGenerateContent?alt=sse&key={KEY}", json=payload, stream=True, timeout=60) as r:
                     r.encoding = "utf-8"
