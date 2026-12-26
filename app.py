@@ -1,21 +1,32 @@
 import os
 import json
+import base64
 import requests
-from flask import Flask, render_template, request, Response, jsonify, stream_with_context
+from flask import Flask, render_template, request, Response, jsonify
 
 app = Flask(__name__)
-API_KEY = os.environ.get("GEMINI_API_KEY")
+
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+CF_ACCOUNT_ID = os.environ.get("CF_ACCOUNT_ID", "").strip()
+CF_API_TOKEN = os.environ.get("CF_API_TOKEN", "").strip()
+
+GEMINI_MODEL = "gemini-2.5-flash"
+
 
 @app.route("/")
-def home():
+def index():
     return render_template("index.html")
+
 
 @app.route("/chat", methods=["POST"])
 def chat():
-    data = request.json
-    msg = data.get("msg", "")
-    img = data.get("img", "")
-    hist = data.get("history", [])[-20:]
+    if not GEMINI_API_KEY:
+        return Response("Lỗi: Chưa cấu hình GEMINI_API_KEY trên máy chủ.", status=500)
+
+    data = request.get_json(silent=True) or {}
+    user_msg = (data.get("msg") or "").strip()
+    img_b64 = (data.get("img") or "").strip()
+    history = data.get("history") or []
 
     sys_msg = (
         "QUY TẮC TỐI THƯỢNG: Nếu câu hỏi hoặc hình ảnh liên quan đến nội dung khiêu dâm/tình dục thô tục (NSFW), nguy hiểm, bạo lực, vi phạm pháp luật hoặc tiêu chuẩn an toàn, "
@@ -30,102 +41,126 @@ def chat():
         "Luôn trả lời hoàn toàn bằng tiếng Việt tự nhiên, dùng LaTeX ($x^2$ hoặc $$x^2$$) cho toán học và không chèn link ảnh. "
         "ĐẶC BIỆT: Giao diện của bạn ĐÃ HỖ TRỢ nút tải file PDF trực tiếp; khi người dùng yêu cầu tạo file/tài liệu PDF, tuyệt đối KHÔNG nói 'không thể tạo file' và KHÔNG viết lời chào mở đầu trước dòng TITLE:, mà bắt đầu ngay lập tức bằng dòng 'TITLE: ...' theo đúng cấu trúc được yêu cầu."
     )
-    contents = []
-    for m in hist:
-        role = "model" if m["role"] in ("model", "assistant") else "user"
-        contents.append({"role": role, "parts": [{"text": m["content"]}]})
 
-    user_parts = []
-    if img and "," in img:
-        user_parts.append({
-            "inline_data": {
-                "mime_type": "image/jpeg",
-                "data": img.split(",", 1)[1]
-            }
-        })
-    user_parts.append({"text": msg or "Hãy xem và nhận xét tự nhiên về bức ảnh này."})
-    contents.append({"role": "user", "parts": user_parts})
+    contents = []
+    for item in history[-12:]:
+        role = "model" if item.get("role") == "assistant" else "user"
+        text = (item.get("content") or "").strip()
+        if text:
+            contents.append({"role": role, "parts": [{"text": text}]})
+
+    current_parts = []
+    if img_b64 and "," in img_b64:
+        header, encoded = img_b64.split(",", 1)
+        mime_type = "image/jpeg"
+        if "image/png" in header:
+            mime_type = "image/png"
+        elif "image/webp" in header:
+            mime_type = "image/webp"
+        current_parts.append({"inline_data": {"mime_type": mime_type, "data": encoded}})
+
+    if user_msg:
+        current_parts.append({"text": user_msg})
+    elif current_parts:
+        current_parts.append({"text": "Hãy phân tích và mô tả chi tiết hình ảnh này."})
+
+    if not current_parts:
+        return Response("Vui lòng nhập nội dung tin nhắn.", status=400)
+
+    contents.append({"role": "user", "parts": current_parts})
+
+    url = f"https://googleapis.com{GEMINI_MODEL}:streamGenerateContent?alt=sse&key={GEMINI_API_KEY}"
+    payload = {
+        "system_instruction": {"parts": [{"text": sys_msg}]},
+        "contents": contents,
+        "generationConfig": {
+            "temperature": 0.7,
+            "maxOutputTokens": 8192
+        }
+    }
 
     def generate():
         try:
-            host = "https://generativelanguage." + "googleapis.com"
-            path = "/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key=" + str(API_KEY)
-            payload = {
-                "systemInstruction": {"parts": [{"text": sys_msg}]},
-                "contents": contents,
-                "generationConfig": {"temperature": 0.75, "maxOutputTokens": 8192}
-            }
-            with requests.post(host + path, json=payload, stream=True, timeout=60) as r:
-                r.encoding = "utf-8"
-                if r.status_code != 200:
-                    yield f"\nLỗi API ({r.status_code}): {r.text}"
+            with requests.post(url, json=payload, stream=True, timeout=60) as resp:
+                if resp.status_code != 200:
+                    yield f"Lỗi từ Gemini API ({resp.status_code}): {resp.text}"
                     return
-                for line in r.iter_lines(decode_unicode=True):
-                    if line and line.startswith("data: "):
-                        try:
-                            obj = json.loads(line[6:])
-                            if obj.get("promptFeedback", {}).get("blockReason"):
-                                yield "Tôi không thể hỗ trợ yêu cầu này vì lý do an toàn."
-                                return
-                            cands = obj.get("candidates", [])
-                            if not cands:
-                                continue
-                            if cands[0].get("finishReason") in ("SAFETY", "PROHIBITED_CONTENT"):
-                                yield "\n\nTôi không thể tiếp tục nội dung này vì lý do an toàn."
-                                return
-                            for p in cands[0].get("content", {}).get("parts", []):
-                                if "text" in p:
-                                    yield p["text"]
-                        except Exception:
-                            continue
-        except Exception as e:
-            yield f"\nLỗi kết nối: {str(e)}"
 
-    resp = Response(stream_with_context(generate()), mimetype="text/plain")
-    resp.headers["Cache-Control"] = "no-cache"
-    resp.headers["X-Accel-Buffering"] = "no"
-    return resp
+                buf = ""
+                for raw_line in resp.iter_lines(decode_unicode=True):
+                    if not raw_line:
+                        continue
+                    if raw_line.startswith("data: "):
+                        buf = raw_line[6:]
+                    else:
+                        buf += raw_line
+                    try:
+                        chunk_data = json.loads(buf)
+                        buf = ""
+                        candidates = chunk_data.get("candidates") or []
+                        if not candidates:
+                            continue
+                        parts = candidates[0].get("content", {}).get("parts") or []
+                        for part in parts:
+                            if "text" in part:
+                                yield part["text"]
+                    except json.JSONDecodeError:
+                        continue
+        except Exception as e:
+            yield f"\n[Lỗi kết nối luồng dữ liệu: {e}]"
+
+    return Response(generate(), mimetype="text/plain; charset=utf-8")
+
 
 @app.route("/generate-image", methods=["POST"])
 def generate_image():
-    data = request.json
-    prompt = data.get("prompt", "").strip()
+    data = request.get_json(silent=True) or {}
+    prompt = (data.get("prompt") or "").strip()
     if not prompt:
-        return jsonify({"error": "Bạn hãy nhập mô tả bức ảnh muốn tạo nhé!"}), 400
+        return jsonify({"error": "Vui lòng nhập mô tả hình ảnh."}), 400
 
-    try:
-        host = "https://generativelanguage." + "googleapis.com"
-        path = "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + str(API_KEY)
-        p_req = {"contents": [{"role": "user", "parts": [{"text": f"Act as a FLUX prompt engineer: faithfully translate and expand this Vietnamese idea into a detailed English image prompt (30-50 words) with cinematic lighting and rich textures. Do NOT add people or characters unless explicitly mentioned in the input. Output ONLY the final prompt: {prompt}"}]}]}
-        r_en = requests.post(host + path, json=p_req, timeout=15)
-        en_prompt = prompt
-        if r_en.status_code == 200:
-            cands = r_en.json().get("candidates", [])
-            if cands and "content" in cands[0]:
-                en_prompt = cands[0]["content"]["parts"][0]["text"].strip()
+    en_prompt = prompt
+    if GEMINI_API_KEY:
+        try:
+            trans_url = f"https://googleapis.com{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
+            trans_payload = {
+                "contents": [{
+                    "parts": [{
+                        "text": (
+                            "Translate and expand the following image description into a vivid, detailed English prompt for FLUX.1 image generation. "
+                            "If the request contains NSFW, violent, or unsafe content, reply ONLY with: UNSAFE. "
+                            f"Otherwise reply ONLY with the English prompt, nothing else:\n{prompt}"
+                        )
+                    }]
+                }],
+                "generationConfig": {"temperature": 0.5, "maxOutputTokens": 300}
+            }
+            r = requests.post(trans_url, json=trans_payload, timeout=20)
+            if r.status_code == 200:
+                res_txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                if res_txt.upper() == "UNSAFE":
+                    return jsonify({"error": "Tôi không thể hỗ trợ yêu cầu này vì lý do an toàn."}), 400
+                if res_txt:
+                    en_prompt = res_txt
+        except Exception:
+            pass
 
-        cf_id = os.environ.get("CF_ACCOUNT_ID")
-        cf_token = os.environ.get("CF_API_TOKEN")
-        if cf_id and cf_token:
-            cf_base = "https://api." + "cloudflare.com" + "/client/v4/accounts/"
-            cf_url = cf_base + cf_id + "/ai/run/@cf/black-forest-labs/flux-1-schnell"
-            r_cf = requests.post(
-                cf_url,
-                headers={"Authorization": f"Bearer {cf_token}"},
-                json={"prompt": en_prompt, "steps": 4},
-                timeout=30
-            )
-            if r_cf.status_code == 200:
-                img_b64 = r_cf.json().get("result", {}).get("image")
-                if img_b64:
-                    return jsonify({
-                        "en_prompt": en_prompt,
-                        "image_data": f"data:image/jpeg;base64,{img_b64}"
-                    })
+    if CF_ACCOUNT_ID and CF_API_TOKEN:
+        try:
+            cf_url = f"https://cloudflare.com{CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+            headers = {"Authorization": f"Bearer {CF_API_TOKEN}"}
+            cf_res = requests.post(cf_url, headers=headers, json={"prompt": en_prompt}, timeout=45)
+            if cf_res.status_code == 200:
+                cf_json = cf_res.json()
+                b64_img = cf_json.get("result", {}).get("image")
+                if b64_img:
+                    return jsonify({"image_data": f"data:image/jpeg;base64,{b64_img}", "en_prompt": en_prompt})
+        except Exception:
+            pass
 
-        return jsonify({"en_prompt": en_prompt})
-    except Exception as e:
-        return jsonify({"error": f"Lỗi tạo ảnh: {str(e)}"})
+    return jsonify({"en_prompt": en_prompt})
+
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=7860)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
