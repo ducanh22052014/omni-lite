@@ -18,6 +18,10 @@ def chat():
     hist = data.get("history", [])[-20:]
 
     sys_msg = (
+        "QUY TẮC TỐI THƯỢNG: Nếu câu hỏi hoặc hình ảnh liên quan đến nội dung nhạy cảm, nguy hiểm, bạo lực, vi phạm pháp luật hoặc tiêu chuẩn an toàn, "
+        "tuyệt đối KHÔNG trả lời bất kỳ thông tin nào hay giải thích thêm, mà chỉ phản hồi duy nhất một câu: "
+        "'Tôi không thể hỗ trợ yêu cầu này vì lý do an toàn.' "
+        "--- "
         "Bạn là Omni, một người bạn đồng hành thông minh, nhiệt tình, hài hước và giàu kiến thức. "
         "Hãy luôn trò chuyện tự nhiên, cởi mở, có đầu có đuôi và tránh tuyệt đối kiểu trả lời cộc lốc hay quá ngắn gọn. "
         "Khi người dùng trò chuyện hoặc hỏi han, hãy hưởng ứng duyên dáng, chia sẻ thêm góc nhìn thú vị hoặc gợi mở nhẹ nhàng để cuộc trò chuyện cuốn hút hơn; "
@@ -59,7 +63,16 @@ def chat():
                     if line and line.startswith("data: "):
                         try:
                             obj = json.loads(line[6:])
-                            for p in obj.get("candidates", [{}])[0].get("content", {}).get("parts", []):
+                            if obj.get("promptFeedback", {}).get("blockReason"):
+                                yield "Tôi không thể hỗ trợ yêu cầu này vì lý do an toàn."
+                                return
+                            cands = obj.get("candidates", [])
+                            if not cands:
+                                continue
+                            if cands[0].get("finishReason") in ("SAFETY", "PROHIBITED_CONTENT"):
+                                yield "\n\nTôi không thể tiếp tục nội dung này vì lý do an toàn."
+                                return
+                            for p in cands[0].get("content", {}).get("parts", []):
                                 if "text" in p:
                                     yield p["text"]
                         except Exception:
@@ -86,7 +99,9 @@ def generate_image():
         r_en = requests.post(host + path, json=p_req, timeout=15)
         en_prompt = prompt
         if r_en.status_code == 200:
-            en_prompt = r_en.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            cands = r_en.json().get("candidates", [])
+            if cands and "content" in cands[0]:
+                en_prompt = cands[0]["content"]["parts"][0]["text"].strip()
 
         cf_id = os.environ.get("CF_ACCOUNT_ID")
         cf_token = os.environ.get("CF_API_TOKEN")
