@@ -6,8 +6,8 @@ KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 CF_ID = os.environ.get("CF_ACCOUNT_ID", "").strip()
 CF_TK = os.environ.get("CF_API_TOKEN", "").strip()
 MODEL, S = "gemini-3.5-flash", chr(47)
-G_API = "https:" + S + S + "generativelanguage." + "googleapis.com" + S + "v1beta" + S + "models" + S + MODEL
-CF_URL = "https:" + S + S + "api." + "cloudflare.com" + S + "client" + S + "v4" + S + "accounts" + S + CF_ID + S + "ai" + S + "run" + S + "@cf" + S + "black-forest-labs" + S + "flux-1-schnell"
+G_API = "https:" + S + S + "generativelanguage" + "." + "googleapis.com" + S + "v1beta" + S + "models" + S + MODEL
+CF_URL = "https:" + S + S + "api" + "." + "cloudflare.com" + S + "client" + S + "v4" + S + "accounts" + S + CF_ID + S + "ai" + S + "run" + S + "@cf" + S + "black-forest-labs" + S + "flux-1-schnell"
 
 SYS = (
     "QUY TẮC TỐI THƯỢNG: Nếu câu hỏi hoặc hình ảnh liên quan đến nội dung khiêu dâm/tình dục thô tục (NSFW), nguy hiểm, bạo lực, vi phạm pháp luật hoặc tiêu chuẩn an toàn, "
