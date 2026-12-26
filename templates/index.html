@@ -124,7 +124,7 @@
     };
     function renderBot(el,rawTxt,isFile){
       if(isFile||rawTxt.includes('===PDF_CONTENT===')){
-        const p=rawTxt.split('===PDF_CONTENT==='),p0=p.at(0)||'',title=(p0.match(/TITLE:\s*(.+)/i)?.at(1)||'Tai_Lieu_Omni').trim(),sum=p0.replace(/TITLE:\s*.+/i,'').trim(),body=(p.at(1)||sum).trim();
+        const p=rawTxt.includes('===PDF_CONTENT===')?rawTxt.split('===PDF_CONTENT==='):rawTxt.split(/\n(?=#+\s|\d+\.\s)/),p0=p.at(0)||'',title=(p0.match(/TITLE:\s*(.+)/i)?.at(1)||'Tai_Lieu_Omni').trim(),sum=p0.replace(/TITLE:\s*.+/i,'').trim(),body=(p.slice(1).join('\n')||sum).replace(/Tài liệu được tổng hợp.*/gi,'').trim();
         el.innerHTML=`<p>Đây là tệp của bạn:</p><div class="pdf-card"><div class="pdf-info"><div class="pdf-title">${title}</div><div class="pdf-sub"><span class="pdf-tag">PDF</span><span>PDF</span></div></div><button type="button" class="pdf-dl" title="Tải PDF về máy">${svgDl}</button></div>${fmt(sum)}`;
         el.querySelector('.pdf-dl').onclick=function(){
           const btn=this;btn.style.opacity='.5';
@@ -158,7 +158,7 @@
 
       const isFile=!imgMode&&/(tạo|xuất|làm|lưu|soạn)\s*(ra\s*)?(file|tệp|pdf)/i.test(raw);
       let sendTxt=curFile?.text?`${raw||'Hãy phân tích tệp này:'}\n\n--- Nội dung tệp (${curFile.name}) ---\n\`\`\`\n${curFile.text}\n\`\`\``:raw;
-      if(isFile)sendTxt=`Hãy tạo tài liệu PDF theo yêu cầu sau và trả về ĐÚNG cấu trúc 2 phần:\nTITLE: [Tên file ngắn gọn không dấu]\n[Đoạn giới thiệu 1 câu + 3-4 gạch đầu dòng tóm tắt các mục chính trong tài liệu]\n===PDF_CONTENT===\n[Toàn bộ nội dung chi tiết, đầy đủ, có tiêu đề và bảng biểu sạch đẹp để xuất thành PDF]\n\nYêu cầu của người dùng: ${sendTxt}`;
+      if(isFile)sendTxt=`BẮT BUỘC trả về ĐÚNG 3 phần ngăn cách bởi ===PDF_CONTENT=== (KHÔNG tự thêm lời chúc hay câu 'Tài liệu được tổng hợp' ở cuối):\nTITLE: [Tên file không dấu]\n[3 gạch đầu dòng tóm tắt cực ngắn các ý chính]\n===PDF_CONTENT===\n[Nội dung đầy đủ dùng Markdown ## cho từng mục lớn]\n\nYêu cầu: ${sendTxt}`;
       const b=document.createElement('div');b.className='m b';b.innerHTML=ld(imgMode?'Đang tạo ảnh...':(isFile?'Đang tạo tệp PDF...':(curFile?.img?'Đang phân tích ảnh...':'Đang suy nghĩ...')));cw.appendChild(b);bx.scrollTop=bx.scrollHeight;
 
       const pushImg=(im,en)=>{b.innerHTML='';b.appendChild(im);bx.scrollTop=bx.scrollHeight;try{const c=document.createElement('canvas');c.width=512;c.height=384;c.getContext('2d').drawImage(im,0,0,512,384);lastImg=c.toDataURL('image/jpeg',.8);h.push({role:'user',content:'[Tạo ảnh]: '+raw},{role:'assistant',content:'[Đã tạo ảnh: '+en+']'});sessionStorage.setItem(K,JSON.stringify(h))}catch(e){}};
