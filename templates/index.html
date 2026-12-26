@@ -62,7 +62,11 @@
     .pm-item{display:flex;align-items:center;gap:10px;background:transparent;border:none;color:#f1f5f9;padding:9px 12px;border-radius:11px;font-size:14px;cursor:pointer;transition:.18s}.pm-item:hover{background:rgba(236,72,153,.22);color:#fff}.pm-item.active{background:linear-gradient(135deg,rgba(59,130,246,.35),rgba(236,72,153,.35));color:#fbcfe8}.pm-item svg{color:#f472b6;flex-shrink:0}
     .m-badge,.f-pill{display:none;align-items:center;gap:6px;background:rgba(30,41,59,.85);border:1px solid rgba(244,114,182,.6);color:#fbcfe8;padding:4px 10px;border-radius:14px;font-size:12.5px;white-space:nowrap;flex-shrink:0}.m-badge.show{display:inline-flex}.m-badge button,.f-pill button{background:none;border:none;color:#f9a8d4;cursor:pointer;font-size:15px;font-weight:700;line-height:1}.f-tag{margin-bottom:8px;display:none}.f-pill{display:inline-flex}
     input{flex:1;min-width:0;background:transparent;border:none;color:#fff;font-size:15px;outline:none;padding:8px 0}input::placeholder{color:#cbd5e1}
-    .sb{width:40px;height:40px;background:linear-gradient(135deg,#3b82f6,#ec4899);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:0 0 14px rgba(236,72,153,.5)}.sb:hover:not(:disabled){transform:scale(1.06);box-shadow:0 0 20px rgba(96,165,250,.7)}.sb:disabled{opacity:.45;cursor:not-allowed}
+    .sb{position:relative;overflow:hidden;width:40px;height:40px;background:linear-gradient(135deg,#3b82f6,#ec4899);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:0 0 14px rgba(236,72,153,.5);transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+    .sb:hover:not(:disabled){transform:scale(1.08);box-shadow:0 0 22px rgba(96,165,250,.75)}
+    .sb:hover:not(:disabled) svg{animation:planeFly .55s cubic-bezier(.22,1,.36,1) forwards}
+    @keyframes planeFly{0%{transform:translate(0,0);opacity:1}45%{transform:translate(22px,-22px) scale(.8);opacity:0}50%{transform:translate(-22px,22px) scale(.8);opacity:0}100%{transform:translate(0,0) scale(1);opacity:1}}
+    .sb:disabled{opacity:.45;cursor:not-allowed}
     @media (max-width:640px){.hd{padding:10px 14px}.hd h2{font-size:16px}.btn-n{padding:6px 10px;font-size:12px}#omni-box{padding:14px 10px}.m{max-width:94%;padding:11px 14px;font-size:14.5px}.w h1{font-size:21px;padding:0 10px}.chip{font-size:12.5px;padding:7px 12px}.in-w{padding:8px 10px 12px}.in{padding:5px 6px 5px 8px;gap:6px}.at-b{width:34px;height:34px}.sb{width:36px;height:36px}input{font-size:16px}}
   </style>
 </head>
