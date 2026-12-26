@@ -72,27 +72,29 @@ def generate_image():
     prompt = ((request.get_json(silent=True) or {}).get("prompt") or "").strip()
     if not prompt:
         return jsonify({"error": "Vui lòng nhập mô tả hình ảnh."}), 400
-    en, note = prompt, ""
+    en = prompt
     if KEY:
-        try:
-            p = {"contents": [{"parts": [{"text": f"Translate this image description into a clear, detailed English prompt for FLUX.1, strictly preserving the exact main subject without adding unrelated people, animals, or objects. Then write '|||' followed by 1 short, friendly Vietnamese sentence presenting the generated image and asking if the user wants any tweaks. If NSFW/violent/unsafe, reply ONLY: UNSAFE.\n{prompt}"}]}], "generationConfig": {"temperature": 0.4, "maxOutputTokens": 300, "thinkingConfig": {"thinkingBudget": 0}}}
-            r = requests.post(f"{G_API}:generateContent?key={KEY}", json=p, timeout=20)
-            if r.status_code == 200:
-                t = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                if t.upper() == "UNSAFE": return jsonify({"error": "Tôi không thể hỗ trợ yêu cầu này vì lý do an toàn."}), 400
-                if "|||" in t:
-                    en, note = [x.strip() for x in t.split("|||", 1)]
-                elif t:
-                    en = t
-        except Exception as e:
-            print("Lỗi dịch prompt:", e)
+        p = {"contents": [{"parts": [{"text": f"Translate this image description into a clear, detailed English prompt for FLUX.1, strictly preserving the exact main subject without adding unrelated people, animals, or objects. If NSFW/violent/unsafe, reply ONLY: UNSAFE. Otherwise reply ONLY the English prompt:\n{prompt}"}]}], "generationConfig": {"temperature": 0.3, "maxOutputTokens": 250, "thinkingConfig": {"thinkingBudget": 0}}}
+        for _ in range(2):
+            try:
+                r = requests.post(f"{G_API}:generateContent?key={KEY}", json=p, timeout=20)
+                if r.status_code == 200:
+                    t = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    if t.upper() == "UNSAFE":
+                        return jsonify({"error": "Tôi không thể hỗ trợ yêu cầu này vì lý do an toàn."}), 400
+                    if t:
+                        en = t
+                        break
+            except Exception:
+                continue
     if CF_ID and CF_TK:
         try:
             r = requests.post(CF_URL, headers={"Authorization": f"Bearer {CF_TK}"}, json={"prompt": en}, timeout=45)
             b64 = r.json().get("result", {}).get("image") if r.status_code == 200 else None
-            if b64: return jsonify({"image_data": f"data:image/jpeg;base64,{b64}", "en_prompt": en, "note": note})
-        except Exception as e:
-            print("Lỗi Cloudflare FLUX:", e)
-    return jsonify({"en_prompt": en, "note": note})
+            if b64:
+                return jsonify({"image_data": f"data:image/jpeg;base64,{b64}", "en_prompt": en})
+        except Exception:
+            pass
+    return jsonify({"en_prompt": en})
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
