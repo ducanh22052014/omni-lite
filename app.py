@@ -75,7 +75,7 @@ def generate_image():
     en = prompt
     if KEY:
         try:
-            p = {"contents": [{"parts": [{"text": f"Translate and expand into a vivid English prompt for FLUX.1. If NSFW/violent/unsafe, reply ONLY: UNSAFE. Otherwise reply ONLY the English prompt:\n{prompt}"}]}], "generationConfig": {"temperature": 0.5, "maxOutputTokens": 300, "thinkingConfig": {"thinkingBudget": 0}}}
+            p = {"contents": [{"parts": [{"text": f"Translate this image prompt into clear, descriptive English for FLUX.1, keeping the exact main subject without adding unrelated people or scenes. If NSFW/violent/unsafe, reply ONLY: UNSAFE. Otherwise reply ONLY the English prompt:\n{prompt}"}]}], "generationConfig": {"temperature": 0.3, "maxOutputTokens": 200, "thinkingConfig": {"thinkingBudget": 0}}}
             r = requests.post(f"{G_API}:generateContent?key={KEY}", json=p, timeout=20)
             if r.status_code == 200:
                 t = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
