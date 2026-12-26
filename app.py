@@ -77,7 +77,8 @@ def chat():
         "contents": contents,
         "generationConfig": {
             "temperature": 0.7,
-            "maxOutputTokens": 8192
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {"thinkingBudget": 0}
         }
     }
 
@@ -111,7 +112,11 @@ def chat():
         except Exception as e:
             yield f"\n[Lỗi kết nối luồng dữ liệu: {e}]"
 
-    return Response(generate(), mimetype="text/plain; charset=utf-8")
+    return Response(
+        generate(),
+        mimetype="text/plain; charset=utf-8",
+        headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"}
+    )
 
 
 @app.route("/generate-image", methods=["POST"])
@@ -135,7 +140,7 @@ def generate_image():
                         )
                     }]
                 }],
-                "generationConfig": {"temperature": 0.5, "maxOutputTokens": 300}
+                "generationConfig": {"temperature": 0.5, "maxOutputTokens": 300, "thinkingConfig": {"thinkingBudget": 0}}
             }
             r = requests.post(trans_url, json=trans_payload, timeout=20)
             if r.status_code == 200:
