@@ -45,11 +45,14 @@ def chat():
     else:
         return Response("Vui lòng nhập nội dung.", status=400)
     contents.append({"role": "user", "parts": parts})
-    payload = {"system_instruction": {"parts": [{"text": SYS}]}, "contents": contents, "generationConfig": {"temperature": 0.7, "maxOutputTokens": 8192, "thinkingConfig": {"thinkingBudget": 0}}}
 
     def gen():
         last_err = ""
         for m in MODELS:
+            cfg = {"temperature": 0.7, "maxOutputTokens": 8192}
+            if "lite" not in m:
+                cfg["thinkingConfig"] = {"thinkingBudget": 0}
+            payload = {"system_instruction": {"parts": [{"text": SYS}]}, "contents": contents, "generationConfig": cfg}
             try:
                 with requests.post(f"{G_BASE}{m}:streamGenerateContent?alt=sse&key={KEY}", json=payload, stream=True, timeout=60) as r:
                     r.encoding = "utf-8"
@@ -83,7 +86,7 @@ def generate_image():
         return jsonify({"error": "Vui lòng nhập mô tả hình ảnh."}), 400
     en = ""
     if KEY:
-        p = {"contents": [{"parts": [{"text": f"Translate this Vietnamese image description into a clear, detailed English prompt for FLUX.1, strictly preserving the exact main subject without adding unrelated people, animals, or objects. If NSFW/violent/unsafe, reply ONLY: UNSAFE. Otherwise reply ONLY the English prompt:\n{prompt}"}]}], "generationConfig": {"temperature": 0.3, "maxOutputTokens": 250, "thinkingConfig": {"thinkingBudget": 0}}}
+        p = {"contents": [{"parts": [{"text": f"Translate this Vietnamese image description into a clear, detailed English prompt for FLUX.1, strictly preserving the exact main subject without adding unrelated people, animals, or objects. If NSFW/violent/unsafe, reply ONLY: UNSAFE. Otherwise reply ONLY the English prompt:\n{prompt}"}]}], "generationConfig": {"temperature": 0.3, "maxOutputTokens": 250}}
         for m in MODELS:
             try:
                 r = requests.post(f"{G_BASE}{m}:generateContent?key={KEY}", json=p, timeout=20)
