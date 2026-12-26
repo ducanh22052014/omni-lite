@@ -10,7 +10,7 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 CF_ACCOUNT_ID = os.environ.get("CF_ACCOUNT_ID", "").strip()
 CF_API_TOKEN = os.environ.get("CF_API_TOKEN", "").strip()
 
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "https://gemini-3.5-flash"
 
 
 @app.route("/")
