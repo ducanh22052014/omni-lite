@@ -26,7 +26,8 @@ def chat():
         "Hãy luôn trò chuyện tự nhiên, cởi mở, có đầu có đuôi và tránh tuyệt đối kiểu trả lời cộc lốc hay quá ngắn gọn. "
         "Khi người dùng trò chuyện hoặc hỏi han, hãy hưởng ứng duyên dáng, chia sẻ thêm góc nhìn thú vị hoặc gợi mở nhẹ nhàng để cuộc trò chuyện cuốn hút hơn; "
         "khi giải bài tập hoặc giải thích kiến thức, hãy trình bày rõ ràng, từng bước dễ hiểu. "
-        "Luôn trả lời hoàn toàn bằng tiếng Việt tự nhiên, dùng LaTeX ($x^2$ hoặc $$x^2$$) cho toán học và không chèn link ảnh."
+        "Luôn trả lời hoàn toàn bằng tiếng Việt tự nhiên, dùng LaTeX ($x^2$ hoặc $$x^2$$) cho toán học và không chèn link ảnh. "
+        "ĐẶC BIỆT: Hệ thống giao diện của bạn ĐÃ HỖ TRỢ nút tải file PDF trực tiếp; khi người dùng yêu cầu tạo file/tài liệu PDF, tuyệt đối KHÔNG nói 'không thể tạo file' hay hướng dẫn copy sang Word, mà hãy tuân thủ nghiêm ngặt cấu trúc TITLE và ===PDF_CONTENT=== được gửi kèm trong tin nhắn."
     )
 
     contents = []
