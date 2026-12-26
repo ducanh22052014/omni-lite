@@ -166,8 +166,7 @@
       let sendTxt=curFile?.text?`${raw||'Hãy phân tích tệp này:'}\n\n--- Nội dung tệp (${curFile.name}) ---\n\`\`\`\n${curFile.text}\n\`\`\``:raw;
       if(isFile)sendTxt=`BẮT BUỘC trả về ĐÚNG 3 phần ngăn cách bởi ===PDF_CONTENT=== (KHÔNG tự thêm lời chúc hay câu 'Tài liệu được tổng hợp' ở cuối):\nTITLE: [Tên file không dấu]\n[3 gạch đầu dòng tóm tắt cực ngắn các ý chính]\n===PDF_CONTENT===\n[Nội dung đầy đủ dùng Markdown ## cho từng mục lớn]\n\nYêu cầu: ${sendTxt}`;
       const b=document.createElement('div');b.className='m b';b.innerHTML=ld(imgMode?'Đang tạo ảnh...':(isFile?'Đang tạo tệp PDF...':(curFile?.img?'Đang phân tích ảnh...':'Đang suy nghĩ...')));cw.appendChild(b);bx.scrollTop=bx.scrollHeight;
-
-      const pushImg=(im,en)=>{b.innerHTML='';b.appendChild(im);bx.scrollTop=bx.scrollHeight;try{const c=document.createElement('canvas');c.width=512;c.height=384;c.getContext('2d').drawImage(im,0,0,512,384);lastImg=c.toDataURL('image/jpeg',.8);h.push({role:'user',content:'[Tạo ảnh]: '+raw},{role:'assistant',content:'[Đã tạo ảnh: '+en+']'});sessionStorage.setItem(K,JSON.stringify(h))}catch(e){}};
+      const pushImg=(im,en,note)=>{b.innerHTML='';b.appendChild(im);if(note){const d=document.createElement('div');d.style.marginTop='10px';d.textContent=note;b.appendChild(d)}bx.scrollTop=bx.scrollHeight;try{const c=document.createElement('canvas');c.width=512;c.height=384;c.getContext('2d').drawImage(im,0,0,512,384);lastImg=c.toDataURL('image/jpeg',.8);h.push({role:'user',content:'[Tạo ảnh]: '+raw},{role:'assistant',content:`[Đã tạo ảnh: ${en}] ${note||''}`});sessionStorage.setItem(K,JSON.stringify(h))}catch(e){}};
       try{
         if(imgMode){
           const data=await(await fetch('/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:raw})})).json();
