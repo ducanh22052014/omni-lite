@@ -11,8 +11,8 @@ CF_API_TOKEN = os.environ.get("CF_API_TOKEN", "").strip()
 
 GEMINI_MODEL = "gemini-3.5-flash"
 S = chr(47)
-GOOGLE_API = "https:" + S + S + "https://googleapis.com" + S + "v1beta" + S + "models" + S
-CF_API = "https:" + S + S + "https://cloudflare.com" + S + "client" + S + "v4" + S + "accounts" + S
+GOOGLE_API = "https:" + S + S + "generativelanguage." + "googleapis.com" + S + "v1beta" + S + "models" + S
+CF_API = "https:" + S + S + "api." + "cloudflare.com" + S + "client" + S + "v4" + S + "accounts" + S
 
 
 @app.route("/")
