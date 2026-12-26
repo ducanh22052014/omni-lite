@@ -123,7 +123,7 @@
       }catch(e){ft.style.display='none';alert('Lỗi đọc tệp: '+e)}
     };
     function renderBot(el,rawTxt,isFile){
-      if(isFile){
+      if(isFile||rawTxt.includes('===PDF_CONTENT===')){
         const p=rawTxt.split('===PDF_CONTENT==='),p0=p.at(0)||'',title=(p0.match(/TITLE:\s*(.+)/i)?.at(1)||'Tai_Lieu_Omni').trim(),sum=p0.replace(/TITLE:\s*.+/i,'').trim(),body=(p.at(1)||sum).trim();
         el.innerHTML=`<p>Đây là tệp của bạn:</p><div class="pdf-card"><div class="pdf-info"><div class="pdf-title">${title}</div><div class="pdf-sub"><span class="pdf-tag">PDF</span><span>PDF</span></div></div><button type="button" class="pdf-dl" title="Tải PDF về máy">${svgDl}</button></div>${fmt(sum)}`;
         el.querySelector('.pdf-dl').onclick=()=>{const w=window.open('','_blank');w.document.write(`<html><head><title>${title}</title><style>body{font-family:system-ui,sans-serif;padding:28px;color:#111;line-height:1.65}h1,h2,h3{color:#0f172a}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #999;padding:8px;text-align:left}th{background:#f1f5f9}pre{background:#f8fafc;padding:12px;border:1px solid #ddd;border-radius:6px}</style></head><body>${fmt(body)}</body></html>`);w.document.close();w.focus();setTimeout(()=>{w.print();w.close()},300)};
@@ -144,7 +144,7 @@
       else u.textContent=curFile?`📄 [Đính kèm: ${curFile.name}]\n${raw}`:raw;
       cw.appendChild(u);
 
-      const isFile=!imgMode&&/\b(tạo|xuất|làm|lưu|soạn)\s*(ra\s*)?(file|tệp|pdf)\b/i.test(raw);
+      const isFile=!imgMode&&/(tạo|xuất|làm|lưu|soạn)\s*(ra\s*)?(file|tệp|pdf)/i.test(raw);
       let sendTxt=curFile?.text?`${raw||'Hãy phân tích tệp này:'}\n\n--- Nội dung tệp (${curFile.name}) ---\n\`\`\`\n${curFile.text}\n\`\`\``:raw;
       if(isFile)sendTxt=`Hãy tạo tài liệu PDF theo yêu cầu sau và trả về ĐÚNG cấu trúc 2 phần:\nTITLE: [Tên file ngắn gọn không dấu]\n[Đoạn giới thiệu 1 câu + 3-4 gạch đầu dòng tóm tắt các mục chính trong tài liệu]\n===PDF_CONTENT===\n[Toàn bộ nội dung chi tiết, đầy đủ, có tiêu đề và bảng biểu sạch đẹp để xuất thành PDF]\n\nYêu cầu của người dùng: ${sendTxt}`;
       const b=document.createElement('div');b.className='m b';b.innerHTML=ld(imgMode?'Đang tạo ảnh...':(isFile?'Đang tạo tệp PDF...':(curFile?.img?'Đang phân tích ảnh...':'Đang suy nghĩ...')));cw.appendChild(b);bx.scrollTop=bx.scrollHeight;
