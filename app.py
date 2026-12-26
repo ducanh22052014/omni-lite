@@ -1,6 +1,5 @@
 import os
 import json
-import base64
 import requests
 from flask import Flask, render_template, request, Response, jsonify
 
@@ -10,7 +9,10 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 CF_ACCOUNT_ID = os.environ.get("CF_ACCOUNT_ID", "").strip()
 CF_API_TOKEN = os.environ.get("CF_API_TOKEN", "").strip()
 
-GEMINI_MODEL = "https://gemini-3.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash"
+S = chr(47)
+GOOGLE_API = "https:" + S + S + "https://googleapis.com" + S + "v1beta" + S + "models" + S
+CF_API = "https:" + S + S + "https://cloudflare.com" + S + "client" + S + "v4" + S + "accounts" + S
 
 
 @app.route("/")
@@ -69,7 +71,7 @@ def chat():
 
     contents.append({"role": "user", "parts": current_parts})
 
-    url = f"https://googleapis.com{GEMINI_MODEL}:streamGenerateContent?alt=sse&key={GEMINI_API_KEY}"
+    url = f"{GOOGLE_API}{GEMINI_MODEL}:streamGenerateContent?alt=sse&key={GEMINI_API_KEY}"
     payload = {
         "system_instruction": {"parts": [{"text": sys_msg}]},
         "contents": contents,
@@ -122,7 +124,7 @@ def generate_image():
     en_prompt = prompt
     if GEMINI_API_KEY:
         try:
-            trans_url = f"https://googleapis.com{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
+            trans_url = f"{GOOGLE_API}{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
             trans_payload = {
                 "contents": [{
                     "parts": [{
@@ -147,7 +149,7 @@ def generate_image():
 
     if CF_ACCOUNT_ID and CF_API_TOKEN:
         try:
-            cf_url = f"https://cloudflare.com{CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+            cf_url = f"{CF_API}{CF_ACCOUNT_ID}{S}ai{S}run{S}@cf{S}black-forest-labs{S}flux-1-schnell"
             headers = {"Authorization": f"Bearer {CF_API_TOKEN}"}
             cf_res = requests.post(cf_url, headers=headers, json={"prompt": en_prompt}, timeout=45)
             if cf_res.status_code == 200:
