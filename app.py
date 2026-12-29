@@ -164,15 +164,22 @@ def generate_image():
                     ]
                 }
             ],
-            "generationConfig": {"temperature": 0.3, "maxOutputTokens": 250},
+            "generationConfig": {"temperature": 0.3, "maxOutputTokens": 600},
+            "safetySettings": SAFETY,
         }
         for m in MODELS:
+            cfg = dict(p["generationConfig"])
+            if "lite" not in m:
+                cfg["thinkingConfig"] = {"thinkingBudget": 0}
+            p["generationConfig"] = cfg
             try:
                 r = http_session.post(f"{G_BASE}{m}:generateContent?key={KEY}", json=p, timeout=20)
                 if r.status_code in (429, 503):
                     continue
                 if r.status_code == 200:
-                    t = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    cands = r.json().get("candidates") or []
+                    parts = cands[0].get("content", {}).get("parts") or [] if cands else []
+                    t = parts[0].get("text", "").strip() if parts else ""
                     if t.upper() == "UNSAFE":
                         return jsonify({"error": "Tôi không thể hỗ trợ yêu cầu này vì lý do an toàn."}), 400
                     if t:
@@ -181,8 +188,18 @@ def generate_image():
             except Exception:
                 continue
 
+    # Dự phòng nếu Gemini bận: dịch nhanh qua endpoint miễn phí để không bao giờ lỗi 503
     if not en:
-        return jsonify({"error": "Máy chủ dịch mô tả đang bận, bạn thử bấm gửi lại nhé!"}), 503
+        try:
+            tr = http_session.get(
+                "https://googleapis.com",
+                params={"client": "gtx", "sl": "vi", "tl": "en", "dt": "t", "q": prompt},
+                timeout=8,
+            )
+            if tr.status_code == 200:
+                en = "".join(seg[0] for seg in tr.json()[0] if seg[0]).strip()
+        except Exception:
+            en = prompt
 
     if CF_ID and CF_TK:
         try:
@@ -199,7 +216,6 @@ def generate_image():
             pass
 
     return jsonify({"en_prompt": en})
-
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), threaded=True)
