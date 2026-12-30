@@ -62,7 +62,7 @@
     #omni-box { flex: 1; overflow-y: auto; padding: 20px 16px; display: flex; flex-direction: column; }
     .cw, .in, .f-tag { width: 100%; max-width: 1100px; margin: 0 auto; }
     .cw { display: flex; flex-direction: column; gap: 16px; flex: 1; }
-    .w, .st-box, .orb, .at-b, .sb, .pdf-dl, .img-ld { display: flex; align-items: center; justify-content: center; }
+    .w, .st-box, .orb, .at-b, .sb, .pdf-dl, .img-ld, .to-bot { display: flex; align-items: center; justify-content: center; }
     .w, .img-ld { flex-direction: column; }
     .w { margin: auto; text-align: center; gap: 16px; }
     .st-box { position: relative; width: 68px; height: 68px; }
@@ -96,7 +96,7 @@
     .pdf-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: rgba(30,41,59,.88); border: 1px solid rgba(244,114,182,.45); border-radius: 16px; padding: 14px 16px; margin: 10px 0 14px; max-width: 380px; }
     .pdf-title { font-weight: 600; font-size: 15px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 5px; }
     .pdf-sub { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #cbd5e1; } .pdf-tag { background: #ef4444; color: #fff; font-weight: 700; font-size: 9.5px; padding: 2px 5px; border-radius: 4px; }
-    .pdf-dl, .at-b, .sb { border-radius: 50%; cursor: pointer; flex-shrink: 0; transition: .2s; }
+    .pdf-dl, .at-b, .sb, .to-bot { border-radius: 50%; cursor: pointer; flex-shrink: 0; transition: .2s; }
     .pdf-dl, .at-b { width: 38px; height: 38px; background: rgba(15,23,42,.7); border: 1px solid rgba(148,163,184,.35); color: #cbd5e1; }
     .pdf-dl:hover, .at-b:hover { border-color: #f472b6; color: #fff; background: rgba(236,72,153,.22); }
 
@@ -111,6 +111,10 @@
     .gen-img { max-width: 100%; border-radius: 12px; display: block; box-shadow: 0 4px 16px rgba(0,0,0,.35); animation: imgReveal .6s cubic-bezier(.22,1,.36,1) forwards; }
     @keyframes imgReveal { 0% { opacity: 0; filter: blur(10px); transform: scale(.98); } 100% { opacity: 1; filter: blur(0); transform: scale(1); } }
 
+    .to-bot { position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%) translateY(10px); width: 36px; height: 36px; background: rgba(15,23,42,.88); backdrop-filter: blur(12px); border: 1px solid rgba(244,114,182,.6); color: #f8fafc; opacity: 0; pointer-events: none; z-index: 15; box-shadow: 0 4px 16px rgba(0,0,0,.45); }
+    .to-bot.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .to-bot:hover { border-color: #60a5fa; background: rgba(59,130,246,.35); }
+
     .in-w { padding: 12px 16px 18px; }
     .in { position: relative; background: rgba(30,41,59,.72); backdrop-filter: blur(18px); border: 1.5px solid rgba(244,114,182,.65); border-radius: 26px; padding: 6px 8px 6px 10px; display: flex; gap: 8px; align-items: center; }
     .in:focus-within { background: rgba(30,41,59,.88); border-color: #60a5fa; }
@@ -124,8 +128,8 @@
     .f-tag { margin-bottom: 8px; display: none; } .f-pill { display: inline-flex; }
     input { flex: 1; min-width: 0; background: transparent; border: none; color: #fff; font-size: 15px; outline: none; padding: 8px 0; }
     .sb { width: 40px; height: 40px; background: linear-gradient(135deg, #3b82f6, #ec4899); color: #fff; border: 1px solid rgba(255,255,255,.3); }
-    .sb.fly svg { animation: planeFly .55s cubic-bezier(.22,1,.36,1) forwards; } .sb:disabled { opacity: .45; cursor: not-allowed; }
-    @keyframes planeFly { 0% { transform: translate(0,0); opacity: 1; } 45% { transform: translate(22px,-22px) scale(.8); opacity: 0; } 50% { transform: translate(-22px,22px) scale(.8); opacity: 0; } 100% { transform: translate(0,0) scale(1); opacity: 1; } }
+    .sb:hover:not(:disabled) svg { transform: translateY(-2px); transition: .2s; }
+    .sb:disabled { opacity: .45; cursor: not-allowed; }
     @media (max-width: 640px) { .hd { padding: 10px 14px; } .m { max-width: 94%; padding: 11px 14px; } input { font-size: 16px; } }
   </style>
 </head>
@@ -133,17 +137,13 @@
   <svg width="0" height="0" style="position:absolute">
     <defs>
       <linearGradient id="og" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#60a5fa"/>
-        <stop offset="50%" stop-color="#e879f9"/>
-        <stop offset="100%" stop-color="#f472b6"/>
+        <stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#f472b6"/>
       </linearGradient>
       <symbol id="i-star" viewBox="0 0 24 24">
         <path fill="url(#og)" d="M12 1C12.7 7.8 16.2 11.3 23 12C16.2 12.7 12.7 16.2 12 23C11.3 16.2 7.8 12.7 1 12C7.8 11.3 11.3 7.8 12 1Z"/>
       </symbol>
       <symbol id="i-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="3" width="18" height="18" rx="3"/>
-        <circle cx="8.5" cy="8.5" r="1.5"/>
-        <polyline points="21 15 16 10 5 21"/>
+        <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
       </symbol>
     </defs>
   </svg>
@@ -153,61 +153,30 @@
     <button class="btn-n" id="omni-nc">+ Cuộc trò chuyện mới</button>
   </div>
 
-  <div id="omni-box">
-    <div class="cw" id="cw"></div>
-  </div>
+  <div id="omni-box"><div class="cw" id="cw"></div></div>
+
+  <button type="button" id="to-bot" class="to-bot" title="Cuộn xuống cuối">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+      <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+    </svg>
+  </button>
 
   <div class="in-w">
-    <div id="f-tag" class="f-tag">
-      <span class="f-pill">
-        <span id="f-name"></span>
-        <button type="button" id="f-rm">×</button>
-      </span>
-    </div>
-
+    <div id="f-tag" class="f-tag"><span class="f-pill"><span id="f-name"></span><button type="button" id="f-rm">×</button></span></div>
     <div class="in">
       <input type="file" id="omni-f" hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.pptx,.txt,.py,.html,.css,.js,.json,.md,.csv">
       <input type="file" id="omni-c" hidden accept="image/*" capture="environment">
-
       <div id="plus-menu" class="plus-menu">
-        <button type="button" id="omni-ab" class="pm-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2">
-            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
-          </svg>
-          <span>Đính kèm</span>
-        </button>
-        <button type="button" id="omni-cb" class="pm-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-            <circle cx="12" cy="13" r="4"/>
-          </svg>
-          <span>Camera</span>
-        </button>
-        <button type="button" id="omni-ib" class="pm-item">
-          <svg width="16" height="16" style="color:#f472b6"><use href="#i-img"/></svg>
-          <span>Tạo ảnh</span>
-        </button>
+        <button type="button" id="omni-ab" class="pm-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><span>Đính kèm</span></button>
+        <button type="button" id="omni-cb" class="pm-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Camera</span></button>
+        <button type="button" id="omni-ib" class="pm-item"><svg width="16" height="16" style="color:#f472b6"><use href="#i-img"/></svg><span>Tạo ảnh</span></button>
       </div>
-
-      <button type="button" id="omni-plus" class="at-b" title="Tiện ích">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <line x1="12" y1="5" x2="12" y2="19"/>
-          <line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
-      </button>
-
-      <span id="img-badge" class="m-badge">
-        <svg width="13" height="13"><use href="#i-img"/></svg>
-        <span>Tạo ảnh</span>
-        <button type="button" id="img-off">×</button>
-      </span>
-
+      <button type="button" id="omni-plus" class="at-b" title="Tiện ích"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+      <span id="img-badge" class="m-badge"><svg width="13" height="13"><use href="#i-img"/></svg><span>Tạo ảnh</span><button type="button" id="img-off">×</button></span>
       <input id="omni-p" placeholder="Hỏi bất cứ điều gì..." autocomplete="off">
-
       <button id="omni-sb" class="sb">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <line x1="22" y1="2" x2="11" y2="13"/>
-          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
         </svg>
       </button>
     </div>
@@ -215,10 +184,15 @@
   <script>
     const $ = id => document.getElementById(id), K = 'omni_lite_chat';
     let h = JSON.parse(sessionStorage.getItem(K) || '[]'), tw, atFile = null, imgMode = 0, lastImg = null;
-    const [bx, cw, ip, sb, fi, fc, ft, fn, ib, pb, pm, bd] = [
+    const [bx, cw, ip, sb, fi, fc, ft, fn, ib, pb, pm, bd, tb] = [
       'omni-box', 'cw', 'omni-p', 'omni-sb', 'omni-f', 'omni-c',
-      'f-tag', 'f-name', 'omni-ib', 'omni-plus', 'plus-menu', 'img-badge'
+      'f-tag', 'f-name', 'omni-ib', 'omni-plus', 'plus-menu', 'img-badge', 'to-bot'
     ].map($);
+
+    const isNearBot = () => bx.scrollHeight - bx.scrollTop - bx.clientHeight < 60;
+    const scrollBot = (smooth = false) => bx.scrollTo({ top: bx.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    bx.onscroll = () => tb.classList.toggle('show', !isNearBot());
+    tb.onclick = () => scrollBot(true);
 
     const qs = [
       'Xin chào, tôi có thể giúp gì cho bạn?',
@@ -304,7 +278,7 @@
       atFile = null;
       $('omni-w')?.remove();
       cw.insertAdjacentHTML('beforeend', `<div class="m u">📄 [Đính kèm: ${name}]</div><div class="m b">Xin lỗi, tệp này có nội dung quá dài nên nằm ngoài khả năng xử lý hiện tại của tôi. Bạn vui lòng chọn tệp ngắn hơn nhé!</div>`);
-      bx.scrollTop = bx.scrollHeight;
+      scrollBot();
     }
 
     $('omni-ab').onclick = () => { toggleMenu(false); fi.click(); };
@@ -375,6 +349,7 @@
         alert('Lỗi đọc tệp: ' + e);
       }
     };
+
     const fmt = s => {
       let mb = [];
       let c = s.replace(/<end_of_turn>|!\[.*?\]\(.*?\)|【.*?】/g, '')
@@ -460,7 +435,7 @@
     }
     function omniNc(clear = true) {
       if (clear) { h = []; lastImg = null; sessionStorage.removeItem(K); }
-      clearInterval(tw);
+      clearInterval(tw); tb.classList.remove('show');
       if (h.length) {
         cw.innerHTML = '';
         h.forEach(m => {
@@ -470,7 +445,7 @@
           cw.appendChild(d);
         });
         window.MathJax?.typesetPromise?.([cw]).catch(() => {});
-        bx.scrollTop = bx.scrollHeight;
+        scrollBot();
         return;
       }
       cw.innerHTML = `<div id="omni-w" class="w">${st}<h1 id="omni-q" style="min-height:1.3em"></h1><div class="chips"><button class="chip"></button><button class="chip"></button><button class="chip"></button></div></div>`;
@@ -512,10 +487,11 @@
         ? imgLd('Đang phác họa bức tranh...')
         : ld(isFile ? 'Đang tạo tệp PDF...' : (curFile?.img ? 'Đang phân tích ảnh...' : 'Đang suy nghĩ...'));
       cw.appendChild(b);
-      bx.scrollTop = bx.scrollHeight;
+      scrollBot(true);
 
       const pushImg = (im, en) => {
-        b.innerHTML = ''; b.appendChild(im); bx.scrollTop = bx.scrollHeight;
+        b.innerHTML = ''; b.appendChild(im);
+        tb.classList.toggle('show', !isNearBot());
         try {
           const c = document.createElement('canvas'); c.width = 512; c.height = 384;
           c.getContext('2d').drawImage(im, 0, 0, 512, 384);
@@ -524,7 +500,6 @@
           sessionStorage.setItem(K, JSON.stringify(h));
         } catch (e) {}
       };
-
       try {
         if (imgMode) {
           const data = await (await fetch('/generate-image', {
@@ -559,7 +534,11 @@
           const rd = res.body.getReader(), dc = new TextDecoder();
           let fl = '', dirty = false, doneAll = false;
           const renderLoop = () => {
-            if (dirty && !isFile) { b.innerHTML = fmt(fl); bx.scrollTop = bx.scrollHeight; dirty = false; }
+            if (dirty && !isFile) {
+              b.innerHTML = fmt(fl);
+              tb.classList.toggle('show', !isNearBot());
+              dirty = false;
+            }
             if (!doneAll) requestAnimationFrame(renderLoop);
           };
           requestAnimationFrame(renderLoop);
@@ -572,7 +551,7 @@
           fl += dc.decode();
           renderBot(b, fl, isFile);
           window.MathJax?.typesetPromise?.([b]).catch(() => {});
-          bx.scrollTop = bx.scrollHeight;
+          tb.classList.toggle('show', !isNearBot());
           h.push({ role: 'user', content: curFile?.img ? `[Đã gửi ảnh: ${curFile.name}] ${raw}` : raw }, { role: 'assistant', content: fl, isFile });
           sessionStorage.setItem(K, JSON.stringify(h));
         }
@@ -601,7 +580,6 @@
 
     $('omni-nc').onclick = () => omniNc(true);
     sb.onclick = omniGo;
-    sb.onmouseenter = () => { if (!sb.disabled && !sb.classList.contains('fly')) { sb.classList.add('fly'); setTimeout(() => sb.classList.remove('fly'), 560); } };
     ip.onkeydown = e => { if (e.key === 'Enter') omniGo(); };
     ip.onpaste = e => {
       for (const it of (e.clipboardData || window.clipboardData).items) {
