@@ -42,7 +42,7 @@
     .m{max-width:85%;padding:14px 18px;border-radius:16px;line-height:1.68;font-size:15px}
     .u{align-self:flex-end;background:linear-gradient(135deg,#2563eb,#db2777);color:#fff;white-space:pre-wrap;box-shadow:0 4px 18px rgba(219,39,119,.35)}
     .b{align-self:flex-start;background:rgba(15,23,42,.55);backdrop-filter:blur(14px);border:1px solid rgba(244,114,182,.3);width:100%;box-shadow:0 4px 20px rgba(0,0,0,.25)}
-    .b h1,.b h2,.b h3{margin:12px 0 6px;color:#7dd3fc}.b strong{color:#fbcfe8}.b ul,.b ol{margin:0 0 8px 20px}.b p{margin-bottom:8px}.b hr{border:none;border-top:1px solid rgba(244,114,182,.3);margin:12px 0}
+    .b h1,.b h2,.b h3{margin:12px 0 6px;color:#7dd3fc}.b strong{color:#fbcfe8}.b ul,.b ol{margin:0 0 8px 20px}.b p{margin-bottom:8px}.b hr{border:none;height:2px;background:linear-gradient(90deg,transparent,rgba(244,114,182,.55),rgba(96,165,250,.45),transparent);margin:16px 0;border-radius:2px}
     .b table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}.b th,.b td{border:1px solid rgba(244,114,182,.35);padding:6px 10px}.b th{background:rgba(15,23,42,.75);color:#f9a8d4}
     .code-wrap{margin:10px 0;border-radius:10px;overflow:hidden;border:1px solid rgba(96,165,250,.35);background:rgba(9,13,22,.85)}
     .code-hd{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:rgba(30,41,59,.85);border-bottom:1px solid rgba(96,165,250,.25);font-size:12px;color:#93c5fd;text-transform:uppercase}
@@ -141,7 +141,7 @@
         if(txt.length>1e5)return warnTooLong(f.name);atFile={name:f.name,text:txt};fn.textContent='📄 '+f.name;ip.focus();
       }catch(e){ft.style.display='none';alert('Lỗi đọc tệp: '+e)}
     };
-    const fmt=s=>{let mb=new Array(),c=s.replace(/\x3cend_of_turn>|!\[.*?\]\(.*?\)|【.*?】/g,'').replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\$\n]+?\$)/g,m=>'MATHBLOCK'+(mb.push(m)-1)+'ENDMATH'),html=window.marked?.parse?marked.parse(c):c.replace(/^---+\s*\n?/gm,'\x3chr>').replace(/^### (.*$)/gm,'\x3ch3>$1\x3c/h3>').replace(/^## (.*$)/gm,'\x3ch2>$1\x3c/h2>').replace(/^\s*[\*\-]\s+(.*$)/gm,'\x3cdiv style="padding-left:14px;margin:3px 0">• $1\x3c/div>').replace(/\*\*(.*?)\*\*/g,'\x3cstrong>$1\x3c/strong>').replace(/\*([^*]+)\*/g,'\x3cem>$1\x3c/em>').replace(/\n/g,'\x3cbr>');return html.replace(/MATHBLOCK(\d+)ENDMATH/g,(_,i)=>mb[i])};
+    const fmt=s=>{let mb=new Array(),c=s.replace(/\x3cend_of_turn>|!\[.*?\]\(.*?\)|【.*?】/g,'').replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\$\n]+?\$)/g,m=>'MATHBLOCK'+(mb.push(m)-1)+'ENDMATH'),html=window.marked?.parse?marked.parse(c):c.replace(/^---+\s*\n?/gm,'\x3chr>').replace(/^### (.*$)/gm,'\x3ch3>$1\x3c/h3>').replace(/^## (.*$)/gm,'\x3ch2>$1\x3c/h2>').replace(/^\s*[\*\-]\s+(.*$)/gm,'\x3cdiv style="padding-left:14px;margin:4px 0">• $1\x3c/div>').replace(/\*\*(.*?)\*\*/g,'\x3cstrong>$1\x3c/strong>').replace(/\*([^*]+)\*/g,'\x3cem>$1\x3c/em>').replace(/>\n+/g,'>').replace(/\n{2,}/g,'\x3cbr>\x3cbr>').replace(/\n/g,'\x3cbr>');return html.replace(/MATHBLOCK(\d+)ENDMATH/g,(_,i)=>mb[i])};
     function renderBot(el,rawTxt,isFile){
       if(isFile||rawTxt.includes('===PDF_CONTENT===')){
         const p=rawTxt.includes('===PDF_CONTENT===')?rawTxt.split('===PDF_CONTENT==='):rawTxt.split(/\n(?=#+\s|\d+\.\s)/),p0=p[0]||'',title=(p0.match(/TITLE:\s*(.+)/i)?.[1]||'Tai_Lieu_Omni').trim().replace(/[\\/:*?"<>|]/g,'_'),sum=p0.replace(/TITLE:\s*.+/i,'').trim(),body=(p.slice(1).join('\n')||sum).replace(/Tài liệu được tổng hợp.*/gi,'').trim();
