@@ -6,24 +6,24 @@
   <title>Omni Assistant</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNjBhNWZhIi8+PHN0b3Agb2Zmc2V0PSI1MCUiIHN0b3AtY29sb3I9IiNlODc5ZjkiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNmNDcyYjYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cGF0aCBmaWxsPSJ1cmwoI2cpIiBkPSJNMTIgMUMxMi43IDcuOCAxNi4yIDExLjMgMjMgMTJDMTYuMiAxMi43IDEyLjcgMTYuMiAxMiAyM0MxMS4zIDE2LjIgNy44IDEyLjcgMSAxMkM3LjggMTEuMyAxMS4zIDcuOCAxMiAxWiIvPjwvc3ZnPg==">
   <script src="https://cloudflare.com"></script>
-  <script>
+    <script>
     window.MathJax = {
       tex: {
         inlineMath: [['$', '$'], ['\\(', '\\)']],
         displayMath: [['$$', '$$'], ['\\[', '\\]']]
       }
     };
-    const cdn = "https://cdnjs." + "https://cloudflare.com";
-    const base = "https://cdn." + "jsdelivr.net/npm/";
+    const h1 = "https://cloudflare.com";
+    const h2 = "https://jsdelivr.net";
     [
-      cdn + "marked/4.3.0/marked.min.js",
-      cdn + "mathjax/3.2.2/es5/tex-mml-chtml.min.js",
-      base + "pdfjs-dist@3.11.174/build/pdf.min.js",
-      base + "mammoth@1.6.0/mammoth.browser.min.js",
-      base + "xlsx@0.18.5/dist/xlsx.full.min.js",
-      base + "jszip@3.10.1/dist/jszip.min.js",
-      base + "html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js",
-      base + "canvas-confetti@1.9.3/dist/confetti.browser.min.js"
+      h1 + "marked/4.3.0/marked.min.js",
+      h1 + "mathjax/3.2.2/es5/tex-mml-chtml.min.js",
+      h2 + "pdfjs-dist@3.11.174/build/pdf.min.js",
+      h2 + "mammoth@1.6.0/mammoth.browser.min.js",
+      h2 + "xlsx@0.18.5/dist/xlsx.full.min.js",
+      h2 + "jszip@3.10.1/dist/jszip.min.js",
+      h2 + "html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js",
+      h2 + "canvas-confetti@1.9.3/dist/confetti.browser.min.js"
     ].forEach(u => {
       let s = document.createElement('script');
       s.src = u;
