@@ -13,9 +13,24 @@
         displayMath: [['$$', '$$'], ['\\[', '\\]']]
       }
     };
-    const base = "https://jsdelivr.net";
-    ['pdfjs-dist@3.11.174/build/pdf.min.js','mammoth@1.6.0/mammoth.browser.min.js','xlsx@0.18.5/dist/xlsx.full.min.js','jszip@3.10.1/dist/jszip.min.js','html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js','canvas-confetti@1.9.3/dist/confetti.browser.min.js'].forEach(p=>{let s=document.createElement('script');s.src=base+p;document.head.appendChild(s)});
+    const cdn = "https://cdnjs." + "https://cloudflare.com";
+    const base = "https://cdn." + "jsdelivr.net/npm/";
+    [
+      cdn + "marked/4.3.0/marked.min.js",
+      cdn + "mathjax/3.2.2/es5/tex-mml-chtml.min.js",
+      base + "pdfjs-dist@3.11.174/build/pdf.min.js",
+      base + "mammoth@1.6.0/mammoth.browser.min.js",
+      base + "xlsx@0.18.5/dist/xlsx.full.min.js",
+      base + "jszip@3.10.1/dist/jszip.min.js",
+      base + "html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js",
+      base + "canvas-confetti@1.9.3/dist/confetti.browser.min.js"
+    ].forEach(u => {
+      let s = document.createElement('script');
+      s.src = u;
+      document.head.appendChild(s);
+    });
   </script>
+
   <script id="MathJax-script" async src="https://cloudflare.com"></script>
   <style>
     :root{--g:linear-gradient(90deg,#60a5fa,#e879f9,#f472b6)}
@@ -179,11 +194,27 @@
       }else el.innerHTML=fmt(rawTxt);
       el.querySelectorAll('pre').forEach(pre=>{if(pre.parentElement.classList.contains('code-wrap'))return;const cd=pre.querySelector('code'),lang=(cd?.className.match(/language-(\w+)/)?.[1]||'code').toLowerCase(),w=document.createElement('div');if(cd)cd.innerHTML=cd.innerHTML.replace(/(&quot;.*?&quot;|&#39;.*?&#39;|".*?"|'.*?'|#.*$|\/\/.*$|\b(?:def|class|return|if|elif|else|for|while|in|import|from|as|try|except|with|pass|break|continue|lambda|async|await|const|let|var|function|export|default|new|this)\b|\b(?:True|False|None|true|false|null|undefined|\d+(?:\.\d+)?)\b)/gm,m=>/^(&quot;|&#39;|"|')/.test(m)?'\x3cspan class="hl-s">'+m+'\x3c/span>':(/^(#|\/\/)/.test(m)?'\x3cspan class="hl-c">'+m+'\x3c/span>':(/^(True|False|None|true|false|null|undefined|\d)/.test(m)?'\x3cspan class="hl-n">'+m+'\x3c/span>':'\x3cspan class="hl-k">'+m+'\x3c/span>')));w.className='code-wrap';w.innerHTML='\x3cdiv class="code-hd">\x3cspan>'+lang+'\x3c/span>\x3cbutton type="button" class="c-btn cp">'+svgCopy+'\x3cspan>Copy\x3c/span>\x3c/button>\x3c/div>';pre.parentNode.insertBefore(w,pre);w.appendChild(pre);w.querySelector('.cp').onclick=function(){navigator.clipboard.writeText(pre.innerText);this.querySelector('span').textContent='Đã chép!';setTimeout(()=>this.querySelector('span').textContent='Copy',1500)}});
     }
-        function omniNc(clear=true){
-      if(clear){h=new Array();lastImg=null;sessionStorage.removeItem(K)}clearInterval(tw);tb.classList.remove('show');
-      if(h.length){cw.innerHTML='';h.forEach(m=>{const d=document.createElement('div');d.className='m '+(m.role==='user'?'u':'b');m.role==='user'?d.textContent=m.content:renderBot(d,m.content,m.isFile);cw.appendChild(d)});renderMath(cw);scrollBot();return}
-      cw.innerHTML='\x3cdiv id="omni-w" class="w">'+st+'\x3ch1 id="omni-q" style="min-height:1.3em">\x3c/h1>\x3cdiv class="chips">\x3cbutton class="chip">\x3c/button>\x3cbutton class="chip">\x3c/button>\x3cbutton class="chip">\x3c/button>\x3c/div>\x3c/div>';updateChips();cw.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ip.value=b.dataset.t;omniGo()});typeGreeting();
+  function omniNc(clear = true) {
+      if (clear) { h = new Array(); lastImg = null; sessionStorage.removeItem(K); }
+      clearInterval(tw); tb.classList.remove('show');
+      if (h.length) {
+        cw.innerHTML = '';
+        h.forEach(m => {
+          const d = document.createElement('div');
+          d.className = 'm ' + (m.role === 'user' ? 'u' : 'b');
+          m.role === 'user' ? d.textContent = m.content : renderBot(d, m.content, m.isFile);
+          cw.appendChild(d);
+        });
+        renderMath(cw);
+        scrollBot();
+        return;
+      }
+      cw.innerHTML = '\x3cdiv id="omni-w" class="w">' + st + '\x3ch1 id="omni-q" style="min-height:1.3em">\x3c/h1>\x3cdiv class="chips">\x3cbutton class="chip">\x3c/button>\x3cbutton class="chip">\x3c/button>\x3cbutton class="chip">\x3c/button>\x3c/div>\x3c/div>';
+      updateChips();
+      cw.querySelectorAll('.chip').forEach(b => b.onclick = () => { ip.value = b.dataset.t; omniGo(); });
+      typeGreeting();
     }
+
     async function omniGo(){
       const raw=ip.value.trim();if((!raw&&!atFile)||sb.disabled)return;
       $('omni-w')?.remove();const curFile=atFile;ip.value='';sb.disabled=true;if(atFile){atFile=null;fi.value='';ft.style.display='none'}
