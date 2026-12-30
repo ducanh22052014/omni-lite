@@ -5,12 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Omni Assistant</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNjBhNWZhIi8+PHN0b3Agb2Zmc2V0PSI1MCUiIHN0b3AtY29sb3I9IiNlODc5ZjkiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNmNDcyYjYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cGF0aCBmaWxsPSJ1cmwoI2cpIiBkPSJNMTIgMUMxMi43IDcuOCAxNi4yIDExLjMgMjMgMTJDMTYuMiAxMi43IDEyLjcgMTYuMiAxMiAyM0MxMS4zIDE2LjIgNy44IDEyLjcgMSAxMkM3LjggMTEuMyAxMS4zIDcuOCAxMiAxWiIvPjwvc3ZnPg==">
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://cloudflare.com"></script>
   <script>
-    window.MathJax={tex:{inlineMath:new Array(new Array('$','$'),new Array('\\(','\\)')),displayMath:new Array(new Array('$$','$$'),new Array('\\[','\\]'))}};
-    const base="https://cdn."+"jsdelivr.net/npm/";
-    new Array('mathjax@3/es5/tex-mml-chtml.js','pdfjs-dist@3.11.174/build/pdf.min.js','mammoth@1.6.0/mammoth.browser.min.js','xlsx@0.18.5/dist/xlsx.full.min.js','jszip@3.10.1/dist/jszip.min.js','html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js','canvas-confetti@1.9.3/dist/confetti.browser.min.js').forEach(p=>{let s=document.createElement('script');s.src=base+p;document.head.appendChild(s)});
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+    const base = "https://jsdelivr.net";
+    ['pdfjs-dist@3.11.174/build/pdf.min.js','mammoth@1.6.0/mammoth.browser.min.js','xlsx@0.18.5/dist/xlsx.full.min.js','jszip@3.10.1/dist/jszip.min.js','html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js','canvas-confetti@1.9.3/dist/confetti.browser.min.js'].forEach(p=>{let s=document.createElement('script');s.src=base+p;document.head.appendChild(s)});
   </script>
+  <script id="MathJax-script" async src="https://cloudflare.com"></script>
   <style>
     :root{--g:linear-gradient(90deg,#60a5fa,#e879f9,#f472b6)}
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
@@ -141,7 +147,30 @@
         if(txt.length>1e5)return warnTooLong(f.name);atFile={name:f.name,text:txt};fn.textContent='📄 '+f.name;ip.focus();
       }catch(e){ft.style.display='none';alert('Lỗi đọc tệp: '+e)}
     };
-    const fmt=s=>{let mb=new Array(),c=s.replace(/\x3cend_of_turn>|!\[.*?\]\(.*?\)|【.*?】/g,'').replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\$\n]+?\$)/g,m=>'MATHBLOCK'+(mb.push(m)-1)+'ENDMATH'),html=window.marked?.parse?marked.parse(c):c.replace(/^---+\s*\n?/gm,'\x3chr>').replace(/^### (.*$)/gm,'\x3ch3>$1\x3c/h3>').replace(/^## (.*$)/gm,'\x3ch2>$1\x3c/h2>').replace(/^\s*[\*\-]\s+(.*$)/gm,'\x3cdiv style="padding-left:14px;margin:4px 0">• $1\x3c/div>').replace(/\*\*(.*?)\*\*/g,'\x3cstrong>$1\x3c/strong>').replace(/\*([^*]+)\*/g,'\x3cem>$1\x3c/em>').replace(/>\n+/g,'>').replace(/\n{2,}/g,'\x3cbr>\x3cbr>').replace(/\n/g,'\x3cbr>');return html.replace(/MATHBLOCK(\d+)ENDMATH/g,(_,i)=>mb[i])};
+        const renderMath = el => {
+      if (window.MathJax?.startup?.promise) {
+        MathJax.startup.promise.then(() => MathJax.typesetPromise([el])).catch(() => {});
+      } else {
+        setTimeout(() => renderMath(el), 300);
+      }
+    };
+    const fmt = s => {
+      let mb = [];
+      let c = s.replace(/\x3cend_of_turn>|!\[.*?\]\(.*?\)|【.*?】/g, '')
+               .replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\$\n]+?\$)/g, m => 'MATHBLOCK' + (mb.push(m) - 1) + 'ENDMATH');
+      let html = window.marked?.parse
+        ? marked.parse(c)
+        : c.replace(/^---+\s*\n?/gm, '\x3chr>')
+           .replace(/^\s*###\s+(.*$)/gm, '\x3ch3>$1\x3c/h3>')
+           .replace(/^\s*##\s+(.*$)/gm, '\x3ch2>$1\x3c/h2>')
+           .replace(/^\s*[\*\-]\s+(.*$)/gm, '\x3cdiv style="padding-left:14px;margin:4px 0">• $1\x3c/div>')
+           .replace(/\*\*(.*?)\*\*/g, '\x3cstrong>$1\x3c/strong>')
+           .replace(/\*([^*]+)\*/g, '\x3cem>$1\x3c/em>')
+           .replace(/>\n+/g, '>')
+           .replace(/\n{2,}/g, '\x3cbr>\x3cbr>')
+           .replace(/\n/g, '\x3cbr>');
+      return html.replace(/MATHBLOCK(\d+)ENDMATH/g, (_, i) => mb[i]);
+    };
     function renderBot(el,rawTxt,isFile){
       if(isFile||rawTxt.includes('===PDF_CONTENT===')){
         const p=rawTxt.includes('===PDF_CONTENT===')?rawTxt.split('===PDF_CONTENT==='):rawTxt.split(/\n(?=#+\s|\d+\.\s)/),p0=p[0]||'',title=(p0.match(/TITLE:\s*(.+)/i)?.[1]||'Tai_Lieu_Omni').trim().replace(/[\\/:*?"<>|]/g,'_'),sum=p0.replace(/TITLE:\s*.+/i,'').trim(),body=(p.slice(1).join('\n')||sum).replace(/Tài liệu được tổng hợp.*/gi,'').trim();
@@ -150,9 +179,9 @@
       }else el.innerHTML=fmt(rawTxt);
       el.querySelectorAll('pre').forEach(pre=>{if(pre.parentElement.classList.contains('code-wrap'))return;const cd=pre.querySelector('code'),lang=(cd?.className.match(/language-(\w+)/)?.[1]||'code').toLowerCase(),w=document.createElement('div');if(cd)cd.innerHTML=cd.innerHTML.replace(/(&quot;.*?&quot;|&#39;.*?&#39;|".*?"|'.*?'|#.*$|\/\/.*$|\b(?:def|class|return|if|elif|else|for|while|in|import|from|as|try|except|with|pass|break|continue|lambda|async|await|const|let|var|function|export|default|new|this)\b|\b(?:True|False|None|true|false|null|undefined|\d+(?:\.\d+)?)\b)/gm,m=>/^(&quot;|&#39;|"|')/.test(m)?'\x3cspan class="hl-s">'+m+'\x3c/span>':(/^(#|\/\/)/.test(m)?'\x3cspan class="hl-c">'+m+'\x3c/span>':(/^(True|False|None|true|false|null|undefined|\d)/.test(m)?'\x3cspan class="hl-n">'+m+'\x3c/span>':'\x3cspan class="hl-k">'+m+'\x3c/span>')));w.className='code-wrap';w.innerHTML='\x3cdiv class="code-hd">\x3cspan>'+lang+'\x3c/span>\x3cbutton type="button" class="c-btn cp">'+svgCopy+'\x3cspan>Copy\x3c/span>\x3c/button>\x3c/div>';pre.parentNode.insertBefore(w,pre);w.appendChild(pre);w.querySelector('.cp').onclick=function(){navigator.clipboard.writeText(pre.innerText);this.querySelector('span').textContent='Đã chép!';setTimeout(()=>this.querySelector('span').textContent='Copy',1500)}});
     }
-    function omniNc(clear=true){
+        function omniNc(clear=true){
       if(clear){h=new Array();lastImg=null;sessionStorage.removeItem(K)}clearInterval(tw);tb.classList.remove('show');
-      if(h.length){cw.innerHTML='';h.forEach(m=>{const d=document.createElement('div');d.className='m '+(m.role==='user'?'u':'b');m.role==='user'?d.textContent=m.content:renderBot(d,m.content,m.isFile);cw.appendChild(d)});window.MathJax?.typesetPromise?.(new Array(cw)).catch(()=>{});scrollBot();return}
+      if(h.length){cw.innerHTML='';h.forEach(m=>{const d=document.createElement('div');d.className='m '+(m.role==='user'?'u':'b');m.role==='user'?d.textContent=m.content:renderBot(d,m.content,m.isFile);cw.appendChild(d)});renderMath(cw);scrollBot();return}
       cw.innerHTML='\x3cdiv id="omni-w" class="w">'+st+'\x3ch1 id="omni-q" style="min-height:1.3em">\x3c/h1>\x3cdiv class="chips">\x3cbutton class="chip">\x3c/button>\x3cbutton class="chip">\x3c/button>\x3cbutton class="chip">\x3c/button>\x3c/div>\x3c/div>';updateChips();cw.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ip.value=b.dataset.t;omniGo()});typeGreeting();
     }
     async function omniGo(){
@@ -183,7 +212,7 @@
           const renderLoop=()=>{if(dirty&&!isFile){b.innerHTML=fmt(fl);tb.classList.toggle('show',!isNearBot());dirty=false}if(!doneAll)requestAnimationFrame(renderLoop)};
           requestAnimationFrame(renderLoop);
           while(true){const{done,value}=await rd.read();if(done){doneAll=true;break}fl+=dc.decode(value,{stream:true});dirty=true}
-          fl+=dc.decode();renderBot(b,fl,isFile);window.MathJax?.typesetPromise?.(new Array(b)).catch(()=>{});tb.classList.toggle('show',!isNearBot());
+          fl+=dc.decode();renderBot(b,fl,isFile);renderMath(b);tb.classList.toggle('show',!isNearBot());
           h.push({role:'user',content:curFile?.img?'[Đã gửi ảnh: '+curFile.name+'] '+raw:raw},{role:'assistant',content:fl,isFile});sessionStorage.setItem(K,JSON.stringify(h));
         }
       }catch(e){b.textContent='Lỗi kết nối: '+e}finally{sb.disabled=false;ip.focus()}
