@@ -20,18 +20,16 @@ MODELS = [
 def get_system_prompt():
     now = datetime.now().strftime("%d/%m/%Y %H:%M")
     return (
-        f"Bạn là Omni, một trợ lý AI thông minh, thân thiện, "
+        f"Bạn là Omni Assistant (phiên bản Alpha), một trợ lý AI thông minh, thân thiện, "
         f"nhiệt tình và trả lời bằng tiếng Việt tự nhiên, rõ ràng. "
         f"Thời gian hiện tại là {now}. "
         f"Hãy sử dụng Markdown đẹp mắt (tiêu đề ###, in đậm **, danh sách gạch đầu dòng) "
         f"và định dạng công thức toán học bằng LaTeX ($...$ hoặc $$...$$) khi cần thiết."
     )
 
-
 @app.route("/")
 def index():
     return render_template("index.html")
-
 
 @app.route("/chat", methods=["POST"])
 def chat():
@@ -117,7 +115,6 @@ def chat():
 
     return Response(generate(), mimetype="text/plain; charset=utf-8")
 
-
 @app.route("/generate-image", methods=["POST"])
 def generate_image():
     if not API_KEY:
@@ -129,38 +126,40 @@ def generate_image():
         return jsonify({"error": "Vui lòng nhập mô tả bức ảnh."})
 
     en_prompt = prompt
-    try:
-        trans_payload = json.dumps({
-            "contents": [{
-                "role": "user",
-                "parts": [{
-                    "text": (
-                        "Translate and expand this image description into a vivid, detailed English "
-                        "prompt for an AI image generator (max 60 words, return ONLY the English prompt, "
-                        f"no explanation): {prompt}"
-                    )
+    for m in MODELS:
+        try:
+            trans_payload = json.dumps({
+                "contents": [{
+                    "role": "user",
+                    "parts": [{
+                        "text": (
+                            "Translate this Vietnamese image description into a clear, detailed English "
+                            "prompt for an AI image generator (max 50 words, return ONLY the English text): "
+                            f"{prompt}"
+                        )
+                    }]
                 }]
-            }]
-        }).encode("utf-8")
-        req = urllib.request.Request(
-            f"{G_BASE}gemini-2.5-flash-lite:generateContent?key={API_KEY}",
-            data=trans_payload,
-            headers={"Content-Type": "application/json"},
-            method="POST"
-        )
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            res = json.loads(resp.read().decode("utf-8"))
-            txt = (
-                res.get("candidates", [{}])[0]
-                .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "")
-                .strip()
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                f"{G_BASE}{m}:generateContent?key={API_KEY}",
+                data=trans_payload,
+                headers={"Content-Type": "application/json"},
+                method="POST"
             )
-            if txt:
-                en_prompt = txt
-    except Exception:
-        pass
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                res = json.loads(resp.read().decode("utf-8"))
+                txt = (
+                    res.get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "")
+                    .strip()
+                )
+                if txt:
+                    en_prompt = txt
+                    break
+        except Exception:
+            continue
 
     try:
         img_payload = json.dumps({
@@ -185,7 +184,6 @@ def generate_image():
         pass
 
     return jsonify({"en_prompt": en_prompt})
-
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
