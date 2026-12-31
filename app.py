@@ -12,11 +12,10 @@ API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 G_HOST = "https://generativelanguage." + "googleapis.com"
 G_BASE = G_HOST + "/v1beta/models/"
 MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash"
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3.0-flash"
 ]
-
 
 def get_system_prompt():
     now = datetime.now().strftime("%d/%m/%Y %H:%M")
