@@ -9,7 +9,7 @@ from flask import Flask, render_template, request, Response, jsonify
 app = Flask(__name__)
 
 API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-G_HOST = "https://googleapis.com"
+G_HOST = "https://generativelanguage." + "googleapis.com"
 G_BASE = G_HOST + "/v1beta/models/"
 MODELS = [
     "gemini-2.5-flash",
