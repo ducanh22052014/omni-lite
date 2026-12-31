@@ -1,7 +1,6 @@
 import os
 import json
 import time
-import base64
 import urllib.request
 import urllib.error
 from datetime import datetime
@@ -10,13 +9,14 @@ from flask import Flask, render_template, request, Response, jsonify
 app = Flask(__name__)
 
 API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-G_BASE = "https://googleapis.com"
+G_HOST = "https://googleapis.com"
+G_BASE = G_HOST + "/v1beta/models/"
 MODELS = [
-    "gemini-2.5-flash-lite",
     "gemini-2.5-flash",
-    "gemini-2.0-flash-lite",
+    "gemini-2.5-flash-lite",
     "gemini-2.0-flash"
 ]
+
 
 def get_system_prompt():
     now = datetime.now().strftime("%d/%m/%Y %H:%M")
@@ -28,9 +28,11 @@ def get_system_prompt():
         f"và định dạng công thức toán học bằng LaTeX ($...$ hoặc $$...$$) khi cần thiết."
     )
 
+
 @app.route("/")
 def index():
     return render_template("index.html")
+
 
 @app.route("/chat", methods=["POST"])
 def chat():
@@ -103,16 +105,19 @@ def chat():
                             continue
                     return
             except urllib.error.HTTPError as e:
-                if e.code in (429, 500, 503, 404):
+                err_detail = e.read().decode("utf-8", errors="ignore")
+                if e.code in (429, 503):
                     time.sleep(0.5)
                     continue
-                yield f"Lỗi API ({e.code}): {e.reason}"
+                yield f"Lỗi API ({e.code}): {err_detail or e.reason}"
                 return
-            except Exception:
-                continue
-        yield "Hiện tại các máy chủ AI đang quá tải, bạn vui lòng thử lại sau vài giây nhé!"
+            except Exception as e:
+                yield f"Lỗi kết nối máy chủ: {e}"
+                return
+        yield "Tất cả các model đang tạm bận (429/503), bạn thử lại sau vài giây nhé!"
 
     return Response(generate(), mimetype="text/plain; charset=utf-8")
+
 
 @app.route("/generate-image", methods=["POST"])
 def generate_image():
@@ -124,7 +129,6 @@ def generate_image():
     if not prompt:
         return jsonify({"error": "Vui lòng nhập mô tả bức ảnh."})
 
-    # Bước 1: Dịch & tối ưu prompt sang tiếng Anh chi tiết bằng Gemini
     en_prompt = prompt
     try:
         trans_payload = json.dumps({
@@ -182,6 +186,7 @@ def generate_image():
         pass
 
     return jsonify({"en_prompt": en_prompt})
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
