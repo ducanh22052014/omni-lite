@@ -21,7 +21,7 @@ MODELS = [
 def get_system_prompt():
     now = datetime.now().strftime("%d/%m/%Y %H:%M")
     return (
-        f"Bạn là Omni Assistant (phiên bản Alpha), một trợ lý AI thông minh, thân thiện, "
+        f"Bạn là Omni, một trợ lý AI thông minh, thân thiện, "
         f"nhiệt tình và trả lời bằng tiếng Việt tự nhiên, rõ ràng. "
         f"Thời gian hiện tại là {now}. "
         f"Hãy sử dụng Markdown đẹp mắt (tiêu đề ###, in đậm **, danh sách gạch đầu dòng) "
