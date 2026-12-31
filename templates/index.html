@@ -198,47 +198,59 @@
       const isMidAutumn = (lm === 8 && lday >= 14 && lday <= 16);
       const isXmas = (m === 12 && (day === 24 || day === 25));
 
-      const burstCenter = (emojis) => {
+      // Bung biểu tượng lễ hội ở 2 bên rìa trái - phải (né hoàn toàn khung chat ở giữa)
+      const burstSides = (emojis) => {
         if (!window.confetti?.shapeFromText) return;
-        const shapes = emojis.map(t => confetti.shapeFromText({ text: t, scalar: 2.5 }));
-        confetti({
-          particleCount: 16, spread: 130, startVelocity: 24, ticks: 200,
-          origin: { x: 0.5, y: 0.48 }, shapes, scalar: 1.9, gravity: 0.55
+        const shapes = emojis.map(t => confetti.shapeFromText({ text: t, scalar: 2.2 }));
+        [0.12, 0.88].forEach(sideX => {
+          confetti({
+            particleCount: 9, spread: 75, startVelocity: 22, ticks: 200,
+            origin: { x: sideX, y: 0.45 }, shapes, scalar: 1.7, gravity: 0.55
+          });
         });
       };
 
       if (isTet) {
+        // Pháo hoa bắn nhẹ nhàng ở 2 cánh trái - phải phía sau khung chat (z-index: 0)
         const cv = document.createElement('canvas');
-        cv.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:50';
+        cv.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:0';
         document.body.appendChild(cv);
         const ctx = cv.getContext('2d');
         let W = cv.width = innerWidth, H = cv.height = innerHeight;
         window.addEventListener('resize', () => { W = cv.width = innerWidth; H = cv.height = innerHeight; });
 
-        const sparks = [], rockets = [], cols = ['#ff3b5c', '#ffd700', '#ff77a9', '#38bdf8', '#a855f7', '#4ade80'];
-        const launch = () => rockets.push({
-          x: W * (0.15 + Math.random() * 0.7), y: H,
-          vx: (Math.random() - 0.5) * 2.5, vy: -(9 + Math.random() * 4),
-          ty: H * (0.15 + Math.random() * 0.3), col: cols[Math.floor(Math.random() * cols.length)]
-        });
-        for (let k = 0; k < 4; k++) setTimeout(launch, k * 450);
-        const timer = setInterval(launch, 950);
-        setTimeout(() => clearInterval(timer), 8000);
+        const sparks = [], rockets = [], cols = ['#ff3b5c', '#ffd700', '#ff77a9', '#38bdf8', '#a855f7'];
+        let sideToggle = 0;
+        const launch = () => {
+          // Chỉ bắn ở rìa trái (5% - 20%) hoặc rìa phải (80% - 95%)
+          const rx = (sideToggle++ % 2 === 0)
+            ? W * (0.05 + Math.random() * 0.15)
+            : W * (0.80 + Math.random() * 0.15);
+          rockets.push({
+            x: rx, y: H,
+            vx: (Math.random() - 0.5) * 1.2, vy: -(8.5 + Math.random() * 3.5),
+            ty: H * (0.14 + Math.random() * 0.24), col: cols[Math.floor(Math.random() * cols.length)]
+          });
+        };
+        setTimeout(launch, 300);
+        setTimeout(launch, 1100);
+        const timer = setInterval(launch, 1800);
+        setTimeout(() => clearInterval(timer), 7500);
 
         let frames = 0;
         (function loop() {
           ctx.globalCompositeOperation = 'destination-out';
-          ctx.fillStyle = 'rgba(0,0,0,0.18)';
+          ctx.fillStyle = 'rgba(0,0,0,0.2)';
           ctx.fillRect(0, 0, W, H);
           ctx.globalCompositeOperation = 'lighter';
           for (let i = rockets.length - 1; i >= 0; i--) {
             const r = rockets[i];
             r.x += r.vx; r.y += r.vy; r.vy += 0.12;
-            ctx.beginPath(); ctx.arc(r.x, r.y, 2.5, 0, 6.28); ctx.fillStyle = r.col; ctx.fill();
+            ctx.beginPath(); ctx.arc(r.x, r.y, 2.2, 0, 6.28); ctx.fillStyle = r.col; ctx.fill();
             if (r.y <= r.ty || r.vy >= 0) {
-              for (let j = 0; j < 65; j++) {
-                const a = (Math.PI * 2 * j) / 65 + (Math.random() - 0.5) * 0.15;
-                const sp = 1.5 + Math.random() * 4.5;
+              for (let j = 0; j < 50; j++) {
+                const a = (Math.PI * 2 * j) / 50 + (Math.random() - 0.5) * 0.15;
+                const sp = 1.2 + Math.random() * 3.6;
                 sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, alpha: 1, col: r.col });
               }
               rockets.splice(i, 1);
@@ -246,41 +258,43 @@
           }
           for (let i = sparks.length - 1; i >= 0; i--) {
             const p = sparks[i];
-            p.x += p.vx; p.y += p.vy; p.vy += 0.055; p.vx *= 0.98; p.alpha -= 0.016;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.98; p.alpha -= 0.018;
             if (p.alpha <= 0) { sparks.splice(i, 1); continue; }
             ctx.globalAlpha = p.alpha;
-            ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 6.28); ctx.fillStyle = p.col; ctx.fill();
+            ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, 6.28); ctx.fillStyle = p.col; ctx.fill();
           }
           ctx.globalAlpha = 1;
-          if (++frames < 620 || rockets.length || sparks.length) requestAnimationFrame(loop);
+          if (++frames < 600 || rockets.length || sparks.length) requestAnimationFrame(loop);
           else cv.remove();
         })();
 
-        setTimeout(() => burstCenter(['🧧', '🧧', '✨']), 350);
+        // Lì xì bung nhẹ 2 bên rìa + Cánh đào rơi thưa nhẹ nhàng
+        setTimeout(() => burstSides(['🧧', '✨']), 400);
         if (window.confetti?.shapeFromText) {
-          const dao = confetti.shapeFromText({ text: '🌸', scalar: 2 });
+          const dao = confetti.shapeFromText({ text: '🌸', scalar: 1.8 });
           setInterval(() => {
             if (!document.hidden) confetti({
-              particleCount: 2, spread: 100, startVelocity: 8, ticks: 280,
-              origin: { x: Math.random(), y: -0.05 }, shapes: [dao], scalar: 1.4, gravity: 0.38, drift: (Math.random() - 0.5) * 1.2
+              particleCount: 1, spread: 80, startVelocity: 6, ticks: 300,
+              origin: { x: Math.random() < 0.5 ? Math.random() * 0.2 : 0.8 + Math.random() * 0.2, y: -0.05 },
+              shapes: [dao], scalar: 1.3, gravity: 0.35, drift: (Math.random() - 0.5) * 0.9
             });
-          }, 900);
+          }, 1200);
         }
       } else if (isMidAutumn) {
         const moon = document.createElement('div');
-        moon.style.cssText = 'position:fixed;top:76px;left:9%;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fef9c3,#fde047 65%,#f59e0b);box-shadow:0 0 38px rgba(253,224,71,.75),0 0 80px rgba(250,204,21,.35);pointer-events:none;z-index:0;opacity:.9';
+        moon.style.cssText = 'position:fixed;top:76px;left:7%;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fef9c3,#fde047 65%,#f59e0b);box-shadow:0 0 38px rgba(253,224,71,.75),0 0 80px rgba(250,204,21,.35);pointer-events:none;z-index:0;opacity:.9';
         document.body.appendChild(moon);
-        setTimeout(() => burstCenter(['🥮', '🥮', '🏮', '✨']), 300);
+        setTimeout(() => burstSides(['🥮', '🏮', '✨']), 300);
       } else if (isXmas) {
-        setTimeout(() => burstCenter(['🎁', '🎁', '🎄', '✨']), 300);
+        setTimeout(() => burstSides(['🎁', '🎄', '✨']), 300);
         if (window.confetti) {
           setInterval(() => {
             if (!document.hidden) confetti({
-              particleCount: 3, spread: 160, startVelocity: 4, ticks: 320,
+              particleCount: 2, spread: 140, startVelocity: 4, ticks: 320,
               origin: { x: Math.random(), y: -0.05 }, colors: ['#ffffff', '#e0f2fe', '#bae6fd'],
-              shapes: ['circle'], gravity: 0.3, scalar: 0.75, drift: (Math.random() - 0.5) * 0.8
+              shapes: ['circle'], gravity: 0.28, scalar: 0.7, drift: (Math.random() - 0.5) * 0.7
             });
-          }, 600);
+          }, 700);
         }
       }
     }
