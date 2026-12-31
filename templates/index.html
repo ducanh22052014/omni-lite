@@ -179,7 +179,7 @@
 
     function typeGreeting(){const el=$('omni-q');if(!el)return;clearInterval(tw);el.textContent='';const list=imgMode?imgQs:qs,q=list[Math.floor(Math.random()*list.length)];let i=0;tw=setInterval(()=>{if(!el||i>=q.length)return clearInterval(tw);el.textContent+=q[i++]},32)}
     function updateChips(){const list=imgMode?imgChips:chatChips;cw.querySelectorAll('.chip').forEach((b,i)=>{const it=list[i];if(it){b.textContent=it[0];b.dataset.t=it[1];b.classList.remove('drop');void b.offsetWidth;b.style.animationDelay=i*.1+'s';b.classList.add('drop')}})}
-    function setImgMode(v){imgMode=v?1:0;ib.classList.toggle('active',imgMode);bd.classList.toggle('show',imgMode);ip.placeholder=imgMode?'Mô tả bức ảnh bạn muốn Omni tạo...':'Hỏi bất cứ điều gì...';updateChips();typeGreeting();ip.focus()}
+    function setImgMode(v){imgMode=v?1:0;ib.classList.toggle('active',imgMode);bd.classList.toggle('show',imgMode);ip.placeholder=imgMode?'Mô tả bức ảnh bạn muốn tạo...':'Hỏi bất cứ điều gì...';updateChips();typeGreeting();ip.focus()}
     ib.onclick=()=>{toggleMenu(false);setImgMode(!imgMode)};$('img-off').onclick=()=>setImgMode(0);
     function warnTooLong(name){ft.style.display='none';fi.value='';atFile=null;$('omni-w')?.remove();cw.insertAdjacentHTML('beforeend','\x3cdiv class="m u">📄 [Đính kèm: '+name+']\x3c/div>\x3cdiv class="m b">Xin lỗi, tệp này có nội dung quá dài nên nằm ngoài khả năng xử lý hiện tại của tôi. Bạn vui lòng chọn tệp ngắn hơn nhé!\x3c/div>');scrollBot()}
     $('omni-ab').onclick=()=>{toggleMenu(false);fi.click()};$('omni-cb').onclick=()=>{toggleMenu(false);fc.click()};$('f-rm').onclick=()=>{atFile=null;fi.value='';ft.style.display='none'};
@@ -223,7 +223,7 @@
       const isFile=!imgMode&&/(tạo|xuất|làm|lưu|soạn)\s*(ra\s*)?(file|tệp|pdf)/i.test(raw),bt=String.fromCharCode(96).repeat(3);
       let sendTxt=curFile?.text?(raw||'Hãy phân tích tệp này:')+'\n\n--- Nội dung tệp ('+curFile.name+') ---\n'+bt+'\n'+curFile.text+'\n'+bt:raw;
       if(isFile)sendTxt='BẮT BUỘC trả về ĐÚNG 3 phần ngăn cách bởi ===PDF_CONTENT=== (KHÔNG tự thêm lời chúc hay câu \'Tài liệu được tổng hợp\' ở cuối):\nTITLE: [Tên file không dấu]\n[3 gạch đầu dòng tóm tắt cực ngắn các ý chính]\n===PDF_CONTENT===\n[Nội dung đầy đủ dùng Markdown ## cho từng mục lớn]\n\nYêu cầu: '+sendTxt;
-      const b=document.createElement('div');b.className='m b';b.innerHTML=imgMode?imgLd('Đang phác họa bức tranh...'):ld(isFile?'Đang tạo tệp PDF...':(curFile?.img?'Đang phân tích ảnh...':'Đang suy nghĩ...'));cw.appendChild(b);scrollBot(true);
+      const b=document.createElement('div');b.className='m b';b.innerHTML=imgMode?imgLd('Đang tạo ảnh...'):ld(isFile?'Đang tạo tệp PDF...':(curFile?.img?'Đang phân tích ảnh...':'Đang suy nghĩ...'));cw.appendChild(b);scrollBot(true);
       const pushImg=(im,en)=>{b.innerHTML='';b.appendChild(im);tb.classList.toggle('show',!isNearBot());try{const c=document.createElement('canvas');c.width=512;c.height=384;c.getContext('2d').drawImage(im,0,0,512,384);lastImg=c.toDataURL('image/jpeg',.8);h.push({role:'user',content:'[Tạo ảnh]: '+raw},{role:'assistant',content:'[Đã tạo ảnh: '+en+']'});sessionStorage.setItem(K,JSON.stringify(h))}catch(e){}};
       try{
         if(imgMode){
