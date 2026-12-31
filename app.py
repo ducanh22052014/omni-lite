@@ -9,8 +9,13 @@ from flask import Flask, render_template, request, Response, jsonify
 app = Flask(__name__)
 
 API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+CF_ACC = os.environ.get("CF_ACCOUNT_ID", "").strip()
+CF_TOK = os.environ.get("CF_API_TOKEN", "").strip()
+
 G_HOST = "https://generativelanguage." + "googleapis.com"
 G_BASE = G_HOST + "/v1beta/models/"
+CF_HOST = "https://api." + "cloudflare.com"
+
 MODELS = [
     "gemini-3.5-flash-lite",
     "gemini-3.5-flash",
@@ -126,19 +131,17 @@ def generate_image():
         return jsonify({"error": "Vui lòng nhập mô tả bức ảnh."})
 
     en_prompt = prompt
+    sys_art = (
+        "You are an expert AI art director. Translate the user's Vietnamese image request into "
+        "a vivid, detailed English prompt for FLUX.1 (50-80 words). Enhance lighting, composition, "
+        "and textures while staying 100% faithful to the subject. Return ONLY the English prompt."
+    )
     for m in MODELS:
         try:
             trans_payload = json.dumps({
-                "contents": [{
-                    "role": "user",
-                    "parts": [{
-                        "text": (
-                            "Translate this Vietnamese image description into a clear, detailed English "
-                            "prompt for an AI image generator (max 50 words, return ONLY the English text): "
-                            f"{prompt}"
-                        )
-                    }]
-                }]
+                "system_instruction": {"parts": [{"text": sys_art}]},
+                "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.7}
             }).encode("utf-8")
             req = urllib.request.Request(
                 f"{G_BASE}{m}:generateContent?key={API_KEY}",
@@ -161,27 +164,32 @@ def generate_image():
         except Exception:
             continue
 
-    try:
-        img_payload = json.dumps({
-            "instances": [{"prompt": en_prompt}],
-            "parameters": {"sampleCount": 1, "aspectRatio": "4:3"}
-        }).encode("utf-8")
-        img_req = urllib.request.Request(
-            f"{G_BASE}imagen-3.0-generate-002:predict?key={API_KEY}",
-            data=img_payload,
-            headers={"Content-Type": "application/json"},
-            method="POST"
-        )
-        with urllib.request.urlopen(img_req, timeout=30) as resp:
-            img_res = json.loads(resp.read().decode("utf-8"))
-            b64 = img_res.get("predictions", [{}])[0].get("bytesBase64Encoded")
-            if b64:
-                return jsonify({
-                    "image_data": f"data:image/jpeg;base64,{b64}",
-                    "en_prompt": en_prompt
-                })
-    except Exception:
-        pass
+    if CF_ACC and CF_TOK:
+        try:
+            cf_url = f"{CF_HOST}/client/v4/accounts/{CF_ACC}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+            cf_payload = json.dumps({"prompt": en_prompt, "steps": 6}).encode("utf-8")
+            cf_req = urllib.request.Request(
+                cf_url,
+                data=cf_payload,
+                headers={
+                    "Authorization": f"Bearer {CF_TOK}",
+                    "Content-Type": "application/json"
+                },
+                method="POST"
+            )
+            with urllib.request.urlopen(cf_req, timeout=30) as resp:
+                cf_res = json.loads(resp.read().decode("utf-8"))
+                b64 = cf_res.get("result", {}).get("image")
+                if b64:
+                    return jsonify({
+                        "image_data": f"data:image/jpeg;base64,{b64}",
+                        "en_prompt": en_prompt
+                    })
+        except urllib.error.HTTPError as e:
+            err_msg = e.read().decode("utf-8", errors="ignore")
+            return jsonify({"error": f"Lỗi Cloudflare AI ({e.code}): {err_msg or e.reason}"})
+        except Exception as e:
+            return jsonify({"error": f"Lỗi kết nối Cloudflare AI: {e}"})
 
     return jsonify({"en_prompt": en_prompt})
 
