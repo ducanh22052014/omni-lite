@@ -189,10 +189,11 @@
         }
       }catch(e){b.textContent='Lỗi kết nối: '+e}finally{sb.disabled=false;ip.focus()}
     }
-        function autoHoliday() {
+    function autoHoliday() {
       const d = new Date(), m = d.getMonth() + 1, day = d.getDate();
       const lun = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric' }).format(d).split('/').map(Number);
       const lm = lun[0], lday = lun[1];
+
       const isTet = (m === 12 && day >= 31) || (m === 1) || (lm === 1 && lday <= 5);
       const isMidAutumn = (lm === 8 && lday >= 14 && lday <= 16);
       const isXmas = (m === 12 && (day === 24 || day === 25));
@@ -284,6 +285,17 @@
       }
     }
 
+    $('omni-nc').onclick = () => omniNc(true);
+    sb.onclick = omniGo;
+    ip.onkeydown = e => { if (e.key === 'Enter') omniGo(); };
+    ip.onpaste = e => {
+      for (const it of (e.clipboardData || window.clipboardData).items) {
+        if (it.type.includes('image')) {
+          const dt = new DataTransfer(); dt.items.add(it.getAsFile()); fi.files = dt.files; fi.onchange(); break;
+        }
+      }
+    };
+    window.onload = () => { omniNc(false); setTimeout(autoHoliday, 800); };
   </script>
 </body>
 </html>
